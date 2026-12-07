@@ -16,6 +16,7 @@ import static dev.sterner.guardvillagers.GuardVillagers.*;
 public class GuardVillagersClient implements ClientModInitializer {
 
     public static ModelLayerLocation GUARD = new ModelLayerLocation(GuardVillagers.id( "guard"), "main");
+    public static ModelLayerLocation GUARD_HEAD = new ModelLayerLocation(GuardVillagers.id( "guard_head"), "main");
     public static ModelLayerLocation GUARD_STEVE = new ModelLayerLocation(GuardVillagers.id( "guard_steve"), "main");
 
     public static final ModelLayerLocation GUARD_ARMOR_OUTER_HEAD = new ModelLayerLocation(GuardVillagers.id("guard_armor_outer_head"), "main");
@@ -28,6 +29,7 @@ public class GuardVillagersClient implements ClientModInitializer {
         MenuScreens.register(GUARD_SCREEN_HANDLER, GuardVillagerScreen::new);
 
         ModelLayerRegistry.registerModelLayer(GUARD, GuardVillagerModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(GUARD_HEAD, GuardVillagerModel::createHeadLayer);
         ModelLayerRegistry.registerModelLayer(GUARD_STEVE, GuardSteveModel::createMesh);
         ModelLayerRegistry.registerModelLayer(GUARD_ARMOR_OUTER_HEAD, GuardArmorModel::createOuterArmorLayer);
         ModelLayerRegistry.registerModelLayer(GUARD_ARMOR_OUTER_CHEST, GuardArmorModel::createOuterArmorLayer);

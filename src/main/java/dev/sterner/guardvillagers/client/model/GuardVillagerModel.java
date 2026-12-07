@@ -34,8 +34,9 @@ public class GuardVillagerModel extends HumanoidModel<GuardBipedRenderState> {
         PartDefinition partdefinition = meshdefinition.getRoot();
         PartDefinition torso = partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(52, 50)
                 .addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, new CubeDeformation(0.25F)), PartPose.offset(0.0F, 0.0F, 0.0F));
-        PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(49, 99)
-                .addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 1.0F, 0.0F));
+        // The head is drawn by GuardVillagerHeadLayer with the vanilla villager head and skin,
+        // so the head, nose and hat here carry no cubes (the parts stay for posing).
+        PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(0.0F, 1.0F, 0.0F));
         PartDefinition rightArm = partdefinition.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(32, 75)
                         .mirror().addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, new CubeDeformation(0.0F)),
                 PartPose.offset(-5.0F, 2.0F, 0.0F));
@@ -43,9 +44,7 @@ public class GuardVillagerModel extends HumanoidModel<GuardBipedRenderState> {
                 .addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, new CubeDeformation(0.0F)), PartPose.offset(5.0F, 2.0F, 0.0F));
         torso.addOrReplaceChild("quiver", CubeListBuilder.create().texOffs(100, 0).addBox(-2.5F, -2.0F, 0.0F, 5, 10, 5,
                 new CubeDeformation(0.0F)), PartPose.offset(0.5F, 3.0F, 2.3F));
-        head.addOrReplaceChild("nose",
-                CubeListBuilder.create().texOffs(54, 0).addBox(-1.0F, 0.0F, -2.0F, 2, 4, 2, new CubeDeformation(0.0F)),
-                PartPose.offset(0.0F, -3.0F, -4.0F));
+        head.addOrReplaceChild("nose", CubeListBuilder.create(), PartPose.offset(0.0F, -3.0F, -4.0F));
         partdefinition.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(16, 48).mirror().addBox(-2.0F,
                 0.0F, -2.0F, 4, 12, 4, new CubeDeformation(0.0F)), PartPose.offset(-1.9F, 12.0F, 0.0F));
         partdefinition.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(16, 28).addBox(-2.0F, 0.0F, -2.0F,
@@ -56,9 +55,26 @@ public class GuardVillagerModel extends HumanoidModel<GuardBipedRenderState> {
         rightArm.addOrReplaceChild("shoulderPad_left",
                 CubeListBuilder.create().texOffs(72, 33).addBox(-5.0F, 0.0F, -3.0F, 5, 3, 6, new CubeDeformation(0.0F)),
                 PartPose.offset(0.5F, -3.5F, 0.0F));
-        head.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -11.0F, -4.5F, 9,
-                11, 9, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         return LayerDefinition.create(meshdefinition, 128, 128);
+    }
+
+    /**
+     * Head-only model with the vanilla villager head and nose geometry and UVs (64x64 villager skin),
+     * placed where the guard's head sits. Every other part is empty.
+     */
+    public static LayerDefinition createHeadLayer() {
+        MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
+        PartDefinition root = mesh.getRoot();
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0)
+                .addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8), PartPose.offset(0.0F, 1.0F, 0.0F));
+        head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+        head.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(24, 0)
+                .addBox(-1.0F, -1.0F, -6.0F, 2, 4, 2), PartPose.offset(0.0F, -2.0F, 0.0F));
+        for (String part : new String[]{"body", "right_arm", "left_arm", "right_leg", "left_leg"}) {
+            root.addOrReplaceChild(part, CubeListBuilder.create(), PartPose.ZERO);
+        }
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public void setRotateAngle(ModelPart ModelRenderer, float x, float y, float z) {
