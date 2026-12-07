@@ -27,8 +27,9 @@ public class GuardVillagerTypeLayer extends RenderLayer<GuardBipedRenderState, H
             return;
         }
         int variant = state.guardVariant >= 0 && state.guardVariant < TYPES.length ? state.guardVariant : 0;
-        // Built-in vanilla texture, so resource packs that restyle villagers don't change the guards.
-        Identifier texture = GuardVanillaTextures.get("textures/entity/villager/type/" + TYPES[variant] + ".png");
+        // Biome robes follow the active resource pack (e.g. Fresh Animations), so guards match the village's villagers.
+        // Only the base skin comes from the built-in texture, because some packs remove its face.
+        Identifier texture = Identifier.withDefaultNamespace("textures/entity/villager/type/" + TYPES[variant] + ".png");
         renderColoredCutoutModel(this.getParentModel(), texture, poseStack, collector, light, state, -1, 1);
     }
 }
