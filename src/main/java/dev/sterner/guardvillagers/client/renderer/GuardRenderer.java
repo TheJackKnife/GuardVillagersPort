@@ -24,8 +24,6 @@ import net.minecraft.world.item.ItemUseAnimation;
 
 public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRenderState, HumanoidModel<GuardBipedRenderState>> {
 
-    private static final Identifier VILLAGER_SKIN = Identifier.withDefaultNamespace("textures/entity/villager/villager.png");
-
     private final HumanoidModel<GuardBipedRenderState> normal = this.getModel();
 
     public GuardRenderer(EntityRendererProvider.Context context) {
@@ -37,11 +35,17 @@ public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRe
         else
             this.model = normal;
 
-        this.addLayer(new GuardVillagerTypeLayer(this));
-        // Same armour meshes vanilla uses for zombie villagers (villager-shaped head and body).
-        ArmorModelSet<HumanoidModel<GuardBipedRenderState>> armor = ArmorModelSet.bake(
-                ModelLayers.ZOMBIE_VILLAGER_ARMOR, context.getModelSet(), part -> new HumanoidModel<GuardBipedRenderState>(part));
-        this.addLayer(new HumanoidArmorLayer<>(this, armor, context.getEquipmentRenderer()));
+        GuardArmorModel headOuter = new GuardArmorModel(context.bakeLayer(GuardVillagersClient.GUARD_ARMOR_OUTER_HEAD));
+        GuardArmorModel chestOuter = new GuardArmorModel(context.bakeLayer(GuardVillagersClient.GUARD_ARMOR_OUTER_CHEST));
+        GuardArmorModel feetOuter = new GuardArmorModel(context.bakeLayer(GuardVillagersClient.GUARD_ARMOR_OUTER_FEET));
+        GuardArmorModel legsInner = new GuardArmorModel(context.bakeLayer(GuardVillagersClient.GUARD_ARMOR_INNER_LEGS));
+        refreshVisibility(headOuter, EquipmentSlot.HEAD);
+        refreshVisibility(chestOuter, EquipmentSlot.CHEST);
+        refreshVisibility(legsInner, EquipmentSlot.LEGS);
+        refreshVisibility(feetOuter, EquipmentSlot.FEET);
+        ArmorModelSet<HumanoidModel<GuardBipedRenderState>> adult = new ArmorModelSet(headOuter, chestOuter, legsInner, feetOuter);
+        this.addLayer(new HumanoidArmorLayer(this, adult, adult, context.getEquipmentRenderer()));
+
     }
 
     private static void refreshVisibility(HumanoidModel<?> m, EquipmentSlot slot) {
@@ -150,7 +154,8 @@ public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRe
     @Override
     public Identifier getTextureLocation(GuardBipedRenderState state) {
         return !GuardVillagersConfig.useSteveModel
-                ? VILLAGER_SKIN
+                ? GuardVillagers.id(
+                "textures/entity/guard/guard_" + state.guardVariant + ".png")
                 : GuardVillagers.id(
                 "textures/entity/guard/guard_steve_" + state.guardVariant + ".png");
     }
