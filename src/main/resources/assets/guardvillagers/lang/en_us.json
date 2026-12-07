@@ -1,0 +1,7 @@
+{
+  "entity.guardvillagers.guard": "Guard",
+  "item.guardvillagers.guard_spawn_egg": "Guard Spawn Egg",
+  "subtitles.entity.guard.ambient": "Guard grumbles",
+  "subtitles.entity.guard.hurt": "Guard hurts",
+  "subtitles.entity.guard.death": "Guard dies"
+}
