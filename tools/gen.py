@@ -10,7 +10,7 @@ def shade(c, f): return clamp(tuple(v * f for v in c[:3])) + ((c[3],) if len(c) 
 def rgba(c): return c if len(c) == 4 else c + (255,)
 
 # ---------- palettes ----------
-SKIN_V = (186, 136, 110)      # villager-like skin
+SKIN_V = (178, 126, 100)      # villager-like skin
 SKIN_S = (199, 150, 120)      # human (steve-style) skin
 HAIR = (84, 58, 38)
 LEATHER = (110, 72, 42)
@@ -21,14 +21,14 @@ EYE_GREEN = (52, 128, 60)
 EYE_BLUE = (60, 92, 170)
 BROW = (62, 42, 30)
 
-BIOMES = [  # tabard, trim, trousers
-    ((64, 110, 60), (196, 160, 72), (102, 74, 48)),    # 0 plains
-    ((214, 170, 96), (178, 60, 40), (156, 112, 70)),   # 1 desert
-    ((176, 72, 40), (230, 180, 60), (120, 80, 50)),    # 2 savanna
-    ((70, 92, 62), (126, 74, 136), (62, 60, 50)),      # 3 swamp
-    ((52, 140, 68), (210, 190, 90), (110, 80, 45)),    # 4 jungle
-    ((58, 72, 122), (150, 110, 70), (80, 60, 45)),     # 5 taiga
-    ((205, 222, 236), (70, 120, 172), (92, 102, 124)), # 6 snow
+BIOMES = [  # robe, accent (collar, sash, hem), under-robe/shoes
+    ((112, 78, 52), (70, 112, 58), (62, 44, 30)),      # 0 plains: brown robe, green sash
+    ((196, 132, 70), (182, 66, 44), (120, 80, 46)),    # 1 desert: sandy robe, red sash
+    ((168, 70, 44), (222, 172, 70), (96, 58, 36)),     # 2 savanna: rust robe, gold sash
+    ((62, 82, 58), (118, 70, 128), (44, 46, 38)),      # 3 swamp: murky green robe, purple sash
+    ((84, 120, 52), (196, 160, 70), (70, 52, 30)),     # 4 jungle: leaf-green robe, straw sash
+    ((76, 60, 46), (58, 76, 126), (48, 38, 30)),       # 5 taiga: dark-brown robe, blue sash
+    ((214, 222, 230), (66, 112, 164), (110, 96, 84)),  # 6 snowy: white robe, blue sash
 ]
 
 class Tex:
@@ -53,11 +53,11 @@ class Tex:
                     if c is not None:
                         self.px[fx + x, fy + y] = rgba(c)
 
-def mail(t, x, y, base=(126, 128, 133)):
+def mail(t, x, y, base=(132, 134, 138)):
     """Chainmail: staggered 2x2 rings, lit top-left and shadowed bottom-right."""
     ox = (x + (y // 2) % 2) % 2
     oy = y % 2
-    f = {(0, 0): 1.18, (1, 0): 1.02, (0, 1): 0.96, (1, 1): 0.72}[(ox, oy)]
+    f = {(0, 0): 1.12, (1, 0): 1.0, (0, 1): 0.96, (1, 1): 0.8}[(ox, oy)]
     return t.noise(shade(base, f), 0.035)
 
 # ---------- part painters (dims-generic) ----------
@@ -95,49 +95,57 @@ def coif_painter(t, open_rows, open_cols):
         return mail(t, x, y)
     return p
 
-def body_painter(t, tabard, trim, belt_row):
+def robe(t, c, x, y):
+    """Woven robe cloth: flat colour with faint vertical folds."""
+    return t.noise(shade(c, 0.93 if x % 3 == 2 else 1.0), 0.03)
+
+def body_painter(t, robe_c, accent, belt_row):
+    """Villager robe with a short chainmail vest over the chest and a sash belt."""
     def p(face, x, y, w, h):
-        if face == "bottom": return t.noise(shade(tabard, 0.7))
-        if face == "top": return mail(t, x, y)
+        if face == "bottom": return robe(t, robe_c, x, y)
+        if face == "top":
+            return mail(t, x, y)
         if y == belt_row:
             if face == "front" and x in (w // 2 - 1, w // 2): return t.noise(GOLD, 0.04)
-            return t.noise(LEATHER)
-        if face in ("front", "back") and 1 <= x <= w - 2 and y >= 1:
-            if x in (1, w - 2): return t.noise(trim, 0.04)
-            if y == h - 1: return t.noise(trim, 0.04)
-            # small emblem on the chest
-            if face == "front" and y in (2, 3) and x in (w // 2 - 1, w // 2): return t.noise(trim, 0.04)
-            return t.noise(tabard, 0.04)
-        return mail(t, x, y)
+            return t.noise(accent, 0.04)
+        if y < belt_row:
+            if face == "front":
+                if y == 0 and 2 <= x <= w - 3: return t.noise(shade(robe_c, 0.8))     # collar
+                return mail(t, x, y)
+            if face == "back": return mail(t, x, y)
+            return mail(t, x, y)
+        # skirt of the robe below the sash
+        if face == "front" and x in (w // 2 - 1, w // 2): return robe(t, shade(robe_c, 0.88), x, y)
+        return robe(t, robe_c, x, y)
     return p
 
-def arm_painter(t, skin, trim, sleeve_rows):
+def arm_painter(t, skin, robe_c, accent, sleeve_rows):
+    """Robe sleeve with a coloured cuff and a bare villager hand."""
     def p(face, x, y, w, h):
-        if face == "top": return mail(t, x, y)
+        if face == "top": return robe(t, robe_c, x, y)
         if face == "bottom": return t.noise(shade(skin, 0.85))
-        if y < sleeve_rows: return mail(t, x, y)
-        if y == sleeve_rows: return t.noise(trim, 0.04)
-        if y == sleeve_rows + 1: return t.noise(LEATHER)          # glove cuff
+        if y < sleeve_rows: return robe(t, robe_c, x, y)
+        if y == sleeve_rows: return t.noise(accent, 0.04)
         return t.noise(skin if y < h - 1 else shade(skin, 0.9), 0.03)
     return p
 
-def leg_painter(t, trousers, boot_from):
+def leg_painter(t, robe_c, accent, under, hem_row):
+    """Legs carry the long robe down to a hem, with dark shoes underneath."""
     def p(face, x, y, w, h):
-        if face == "bottom": return t.noise(shade(BOOT, 0.6))
-        if face == "top": return t.noise(trousers)
-        if y >= boot_from:
-            if y == boot_from: return t.noise(shade(BOOT, 1.25))
-            return t.noise(BOOT)
-        return t.noise(trousers)
+        if face == "bottom": return t.noise(shade(under, 0.6))
+        if face == "top": return robe(t, robe_c, x, y)
+        if y < hem_row: return robe(t, robe_c, x, y)
+        if y == hem_row: return t.noise(accent, 0.04)
+        return t.noise(under if y < h - 1 else shade(under, 0.8), 0.04)
     return p
 
-def pad_painter(t, trim):
+def pad_painter(t, accent):
     def p(face, x, y, w, h):
-        if face == "bottom": return t.noise(shade(IRON, 0.6))
+        if face == "bottom": return t.noise(shade(LEATHER, 0.6))
         edge = (face == "top" and (x in (0, w - 1) or y in (0, h - 1))) or (face != "top" and y == h - 1)
-        if edge: return t.noise(trim, 0.04)
-        if face == "top" and (x, y) in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)): return shade(IRON, 0.6)
-        return t.noise(IRON if (x + y) % 3 else shade(IRON, 1.08), 0.03)
+        if edge: return t.noise(accent, 0.04)
+        if face == "top" and (x, y) in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)): return IRON
+        return t.noise(LEATHER, 0.04)
     return p
 
 def quiver_painter(t):
@@ -160,30 +168,30 @@ def nose_painter(t, skin):
 
 # ---------- texture builders ----------
 def villager_guard(variant):
-    tabard, trim, trousers = BIOMES[variant]
+    robe_c, accent, under = BIOMES[variant]
     t = Tex(128, 128, 1000 + variant)
     t.box(49, 99, 8, 10, 8, head_painter(t, SKIN_V, EYE_GREEN, 10, True))
     t.box(0, 0, 9, 11, 9, coif_painter(t, list(range(3, 11)), list(range(1, 8))))
     t.box(54, 0, 2, 4, 2, nose_painter(t, SKIN_V))
-    t.box(52, 50, 8, 12, 4, body_painter(t, tabard, trim, 7))
-    t.box(32, 75, 4, 12, 4, arm_painter(t, SKIN_V, trim, 8))
-    t.box(33, 48, 4, 12, 4, arm_painter(t, SKIN_V, trim, 8))
-    t.box(16, 48, 4, 12, 4, leg_painter(t, trousers, 8))
-    t.box(16, 28, 4, 12, 4, leg_painter(t, trousers, 8))
-    t.box(72, 33, 5, 3, 6, pad_painter(t, trim))
+    t.box(52, 50, 8, 12, 4, body_painter(t, robe_c, accent, 6))
+    t.box(32, 75, 4, 12, 4, arm_painter(t, SKIN_V, robe_c, accent, 8))
+    t.box(33, 48, 4, 12, 4, arm_painter(t, SKIN_V, robe_c, accent, 8))
+    t.box(16, 48, 4, 12, 4, leg_painter(t, robe_c, accent, under, 9))
+    t.box(16, 28, 4, 12, 4, leg_painter(t, robe_c, accent, under, 9))
+    t.box(72, 33, 5, 3, 6, pad_painter(t, accent))
     t.box(100, 0, 5, 10, 5, quiver_painter(t))
     return t.im
 
 def steve_guard(variant):
-    tabard, trim, trousers = BIOMES[variant]
+    robe_c, accent, under = BIOMES[variant]
     t = Tex(64, 64, 2000 + variant)
     t.box(0, 0, 8, 8, 8, head_painter(t, SKIN_S, EYE_BLUE, 8, False))
     t.box(32, 0, 8, 8, 8, coif_painter(t, list(range(2, 8)), list(range(1, 7))))
-    t.box(16, 16, 8, 12, 4, body_painter(t, tabard, trim, 7))
-    t.box(40, 16, 4, 12, 4, arm_painter(t, SKIN_S, trim, 8))
-    t.box(32, 48, 4, 12, 4, arm_painter(t, SKIN_S, trim, 8))
-    t.box(0, 16, 4, 12, 4, leg_painter(t, trousers, 8))
-    t.box(16, 48, 4, 12, 4, leg_painter(t, trousers, 8))
+    t.box(16, 16, 8, 12, 4, body_painter(t, robe_c, accent, 6))
+    t.box(40, 16, 4, 12, 4, arm_painter(t, SKIN_S, robe_c, accent, 8))
+    t.box(32, 48, 4, 12, 4, arm_painter(t, SKIN_S, robe_c, accent, 8))
+    t.box(0, 16, 4, 12, 4, leg_painter(t, robe_c, accent, under, 9))
+    t.box(16, 48, 4, 12, 4, leg_painter(t, robe_c, accent, under, 9))
     return t.im
 
 # ---------- GUI ----------
@@ -250,7 +258,7 @@ def button(active, hl, icon):
 
 def spawn_egg():
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); px = im.load()
-    base, spot, edge = (140, 142, 146), (64, 110, 60), (54, 56, 60)
+    base, spot, edge = (112, 78, 52), (140, 142, 146), (60, 42, 28)
     cx, cy = 7.5, 8.6
     def inside(x, y):
         rx = 5.6 if y >= cy else 5.6 - (cy - y) * 0.18
@@ -271,24 +279,36 @@ def spawn_egg():
 
 # ---------- flat front view (for the mod icon and previews) ----------
 def crop(im, u, v, w, h): return im.crop((u, v, u + w, v + h))
-def front_view(tex, back=False):
-    W = Image.new("RGBA", (18, 33), (0, 0, 0, 0))
-    def f(u, v, w, h, d):  # front (or back) face of a box
-        return crop(tex, u + d, v + d, w, h) if not back else crop(tex, u + 2 * d + w, v + d, w, h)
-    W.alpha_composite(f(49, 99, 8, 10, 8), (5, 1))
-    if not back: W.alpha_composite(f(54, 0, 2, 4, 2), (8, 8))
-    W.alpha_composite(f(0, 0, 9, 11, 9), (4, 0)) if True else None
-    W.alpha_composite(f(52, 50, 8, 12, 4), (5, 11))
-    W.alpha_composite(f(32, 75, 4, 12, 4), (1, 11)); W.alpha_composite(f(33, 48, 4, 12, 4), (13, 11))
-    W.alpha_composite(f(16, 48, 4, 12, 4), (5, 23 - 2)); W.alpha_composite(f(16, 28, 4, 12, 4), (9, 21))
+PARTS = [  # (u, v, w, h, d, X0, Y0, Z0) in model pixels; Y down, front of the model faces -Z
+    (49, 99, 8, 10, 8, -4, -9, -4),      # head
+    (0, 0, 9, 11, 9, -4.5, -10, -4.5),   # chainmail coif
+    (54, 0, 2, 4, 2, -1, -2, -6),        # nose
+    (52, 50, 8, 12, 4, -4, 0, -2),       # body
+    (32, 75, 4, 12, 4, -8, 0, -2),       # right arm
+    (33, 48, 4, 12, 4, 4, 0, -2),        # left arm
+    (16, 48, 4, 12, 4, -4, 12, -2),      # right leg
+    (16, 28, 4, 12, 4, 0, 12, -2),       # left leg
+]
+def view(tex, side="front"):
+    """Orthographic view of the guard model at 2 px per model pixel (handles the coif's half pixels)."""
+    W = Image.new("RGBA", (40, 70), (0, 0, 0, 0))
+    order = {"front": lambda p: -p[7], "back": lambda p: p[7] + p[4], "side": lambda p: p[5] + p[2]}[side]
+    for (u, v, w, h, d, X, Y, Z) in sorted(PARTS, key=order):
+        if side == "front": img, x = crop(tex, u + d, v + d, w, h), X + 9
+        elif side == "back": img, x = crop(tex, u + 2 * d + w, v + d, w, h).transpose(Image.FLIP_LEFT_RIGHT), 9 - (X + w)
+        else: img, x = crop(tex, u + d + w, v + d, d, h), Z + 9
+        img = img.resize((img.width * 2, img.height * 2), Image.NEAREST)
+        W.alpha_composite(img, (int(x * 2), int((Y + 10) * 2)))
     return W
+
+def front_view(tex, back=False): return view(tex, "back" if back else "front")
 
 def icon(tex):
     im = Image.new("RGBA", (400, 400), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([8, 8, 391, 391], radius=48, fill=(96, 140, 72, 255), outline=(52, 80, 40, 255), width=10)
-    fv = front_view(tex).crop((0, 0, 18, 22))  # upper body portrait
-    big = fv.resize((18 * 18, 22 * 18), Image.NEAREST)
-    im.alpha_composite(big, (38, 400 - 22 * 18 - 10))
+    fv = view(tex).crop((2, 0, 38, 46))  # upper body portrait
+    big = fv.resize((36 * 9, 46 * 9), Image.NEAREST)
+    im.alpha_composite(big, (38, 400 - 46 * 9 - 10 + 30))
     return im
 
 if __name__ == "__main__":

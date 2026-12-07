@@ -5,14 +5,15 @@ import gen
 src, out = sys.argv[1], sys.argv[2]
 S = 10
 names = ["Plains", "Desert", "Savanna", "Swamp", "Jungle", "Taiga", "Snowy"]
-sheet = Image.new("RGBA", (7 * 2 * 19 * S + 40, 33 * S + 520), (58, 62, 70, 255)); d = ImageDraw.Draw(sheet)
+S = 5
+sheet = Image.new("RGBA", (7 * 3 * 40 * S // 1 + 60, 70 * S + 560), (58, 62, 70, 255)); d = ImageDraw.Draw(sheet)
 for v in range(7):
     tex = Image.open(f"{src}/entity/guard/guard_{v}.png")
-    for k, back in enumerate((False, True)):
-        fv = gen.front_view(tex, back).resize((18 * S, 33 * S), Image.NEAREST)
-        sheet.alpha_composite(fv, (20 + (v * 2 + k) * 19 * S, 40))
-    d.text((20 + v * 2 * 19 * S + 10, 12), f"{v}: {names[v]} (front / back)", fill=(255, 255, 255))
-y = 33 * S + 70
+    for k, side in enumerate(("front", "side", "back")):
+        fv = gen.view(tex, side).resize((40 * S, 70 * S), Image.NEAREST)
+        sheet.alpha_composite(fv, (20 + (v * 3 + k) * 38 * S, 40))
+    d.text((20 + v * 3 * 38 * S + 10, 12), f"{v}: {names[v]} (front / side / back)", fill=(255, 255, 255))
+y = 70 * S + 90
 gui = Image.open(f"{src}/gui/inventory.png").crop((0, 0, 176, 166)).resize((176 * 2, 166 * 2), Image.NEAREST)
 sheet.alpha_composite(gui, (20, y)); d.text((20, y - 20), "Guard inventory screen", fill=(255, 255, 255))
 x = 420
