@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemUseAnimation;
 
 public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRenderState, HumanoidModel<GuardBipedRenderState>> {
 
-    private static final String VILLAGER_SKIN = "textures/entity/villager/villager.png";
+    private static final Identifier VILLAGER_SKIN = Identifier.withDefaultNamespace("textures/entity/villager/villager.png");
 
     private final HumanoidModel<GuardBipedRenderState> normal = this.getModel();
 
@@ -150,7 +150,7 @@ public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRe
     @Override
     public Identifier getTextureLocation(GuardBipedRenderState state) {
         return !GuardVillagersConfig.useSteveModel
-                ? GuardVanillaTextures.get(VILLAGER_SKIN) // built-in skin, so resource packs can't remove the face
+                ? VILLAGER_SKIN
                 : GuardVillagers.id(
                 "textures/entity/guard/guard_steve_" + state.guardVariant + ".png");
     }

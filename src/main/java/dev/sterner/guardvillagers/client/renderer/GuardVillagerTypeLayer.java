@@ -16,6 +16,13 @@ import net.minecraft.resources.Identifier;
  */
 public class GuardVillagerTypeLayer extends RenderLayer<GuardBipedRenderState, HumanoidModel<GuardBipedRenderState>> {
     private static final String[] TYPES = {"plains", "desert", "savanna", "swamp", "jungle", "taiga", "snow"};
+    private static final Identifier[] TEXTURES = new Identifier[TYPES.length];
+
+    static {
+        for (int i = 0; i < TYPES.length; i++) {
+            TEXTURES[i] = Identifier.withDefaultNamespace("textures/entity/villager/type/" + TYPES[i] + ".png");
+        }
+    }
 
     public GuardVillagerTypeLayer(RenderLayerParent<GuardBipedRenderState, HumanoidModel<GuardBipedRenderState>> renderer) {
         super(renderer);
@@ -26,9 +33,7 @@ public class GuardVillagerTypeLayer extends RenderLayer<GuardBipedRenderState, H
         if (state.isInvisible || GuardVillagersConfig.useSteveModel) {
             return;
         }
-        int variant = state.guardVariant >= 0 && state.guardVariant < TYPES.length ? state.guardVariant : 0;
-        // Built-in vanilla texture, so resource packs that restyle villagers don't change the guards.
-        Identifier texture = GuardVanillaTextures.get("textures/entity/villager/type/" + TYPES[variant] + ".png");
-        renderColoredCutoutModel(this.getParentModel(), texture, poseStack, collector, light, state, -1, 1);
+        int variant = state.guardVariant >= 0 && state.guardVariant < TEXTURES.length ? state.guardVariant : 0;
+        renderColoredCutoutModel(this.getParentModel(), TEXTURES[variant], poseStack, collector, light, state, -1, 1);
     }
 }
