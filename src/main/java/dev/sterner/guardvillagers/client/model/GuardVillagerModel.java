@@ -29,36 +29,39 @@ public class GuardVillagerModel extends HumanoidModel<GuardBipedRenderState> {
         this.setRotateAngle(ArmRShoulderPad, 0.0F, 0.0F, 0.3490658503988659F);
     }
 
+    /**
+     * Vanilla villager geometry and UVs (64x64 villager textures), with the two arms split
+     * apart like the zombie villager so guards can hold weapons and wear armour.
+     * Each arm is the vanilla 4x8 sleeve plus a 4x4 hand taken from the villager's hands region.
+     */
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
-        PartDefinition partdefinition = meshdefinition.getRoot();
-        PartDefinition torso = partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(52, 50)
-                .addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, new CubeDeformation(0.25F)), PartPose.offset(0.0F, 0.0F, 0.0F));
-        PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(49, 99)
-                .addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 1.0F, 0.0F));
-        PartDefinition rightArm = partdefinition.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(32, 75)
-                        .mirror().addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, new CubeDeformation(0.0F)),
-                PartPose.offset(-5.0F, 2.0F, 0.0F));
-        PartDefinition leftArm = partdefinition.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(33, 48)
-                .addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, new CubeDeformation(0.0F)), PartPose.offset(5.0F, 2.0F, 0.0F));
-        torso.addOrReplaceChild("quiver", CubeListBuilder.create().texOffs(100, 0).addBox(-2.5F, -2.0F, 0.0F, 5, 10, 5,
-                new CubeDeformation(0.0F)), PartPose.offset(0.5F, 3.0F, 2.3F));
-        head.addOrReplaceChild("nose",
-                CubeListBuilder.create().texOffs(54, 0).addBox(-1.0F, 0.0F, -2.0F, 2, 4, 2, new CubeDeformation(0.0F)),
-                PartPose.offset(0.0F, -3.0F, -4.0F));
-        partdefinition.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(16, 48).mirror().addBox(-2.0F,
-                0.0F, -2.0F, 4, 12, 4, new CubeDeformation(0.0F)), PartPose.offset(-1.9F, 12.0F, 0.0F));
-        partdefinition.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(16, 28).addBox(-2.0F, 0.0F, -2.0F,
-                4, 12, 4, new CubeDeformation(0.0F)), PartPose.offset(1.9F, 12.0F, 0.0F));
-        leftArm.addOrReplaceChild("shoulderPad_right",
-                CubeListBuilder.create().texOffs(72, 33).mirror().addBox(0.0F, 0.0F, -3.0F, 5, 3, 6, new CubeDeformation(0.0F)),
-                PartPose.offset(-0.5F, -3.5F, 0.0F));
-        rightArm.addOrReplaceChild("shoulderPad_left",
-                CubeListBuilder.create().texOffs(72, 33).addBox(-5.0F, 0.0F, -3.0F, 5, 3, 6, new CubeDeformation(0.0F)),
-                PartPose.offset(0.5F, -3.5F, 0.0F));
-        head.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -11.0F, -4.5F, 9,
-                11, 9, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(meshdefinition, 128, 128);
+        PartDefinition root = meshdefinition.getRoot();
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0)
+                .addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8), PartPose.ZERO);
+        PartDefinition hat = head.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(32, 0)
+                .addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8, new CubeDeformation(0.51F)), PartPose.ZERO);
+        hat.addOrReplaceChild("hat_rim", CubeListBuilder.create().texOffs(30, 47)
+                .addBox(-8.0F, -8.0F, -6.0F, 16, 16, 1), PartPose.rotation((float) (-Math.PI / 2), 0.0F, 0.0F));
+        head.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(24, 0)
+                .addBox(-1.0F, -1.0F, -6.0F, 2, 4, 2), PartPose.offset(0.0F, -2.0F, 0.0F));
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(16, 20)
+                .addBox(-4.0F, 0.0F, -3.0F, 8, 12, 6)
+                .texOffs(0, 38).addBox(-4.0F, 0.0F, -3.0F, 8, 20, 6, new CubeDeformation(0.05F)), PartPose.ZERO);
+        body.addOrReplaceChild("quiver", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition rightArm = root.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(44, 22).addBox(-3.0F, -2.0F, -2.0F, 4, 8, 4)
+                .texOffs(40, 38).addBox(-3.0F, 6.0F, -2.0F, 4, 4, 4), PartPose.offset(-5.0F, 2.0F, 0.0F));
+        PartDefinition leftArm = root.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(44, 22).mirror().addBox(-1.0F, -2.0F, -2.0F, 4, 8, 4)
+                .texOffs(40, 38).mirror().addBox(-1.0F, 6.0F, -2.0F, 4, 4, 4), PartPose.offset(5.0F, 2.0F, 0.0F));
+        rightArm.addOrReplaceChild("shoulderPad_left", CubeListBuilder.create(), PartPose.ZERO);
+        leftArm.addOrReplaceChild("shoulderPad_right", CubeListBuilder.create(), PartPose.ZERO);
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(0, 22)
+                .addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4), PartPose.offset(-2.0F, 12.0F, 0.0F));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(0, 22).mirror()
+                .addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4), PartPose.offset(2.0F, 12.0F, 0.0F));
+        return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
     public void setRotateAngle(ModelPart ModelRenderer, float x, float y, float z) {
@@ -99,7 +102,7 @@ public class GuardVillagerModel extends HumanoidModel<GuardBipedRenderState> {
             this.rightArm.zRot = Mth.cos(ageInTicks) * 0.1F;
             this.head.xRot = Mth.cos(ageInTicks) * 0.2F;
             this.head.yRot = 0.0F;
-            this.hat.loadPose(head.storePose());
+            // the hat is a child of the head, so it follows the head without copying its pose
         }
     }
 
@@ -114,7 +117,7 @@ public class GuardVillagerModel extends HumanoidModel<GuardBipedRenderState> {
             this.leftArm.zRot = Mth.cos(ageInTicks) * 0.1F;
             this.head.xRot = Mth.cos(ageInTicks) * 0.2F;
             this.head.yRot = 0.0F;
-            this.hat.loadPose(head.storePose());
+            // the hat is a child of the head, so it follows the head without copying its pose
         }
     }
 
