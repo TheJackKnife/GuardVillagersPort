@@ -29,7 +29,9 @@ public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRe
     public GuardRenderer(EntityRendererProvider.Context context) {
         super(context, new GuardVillagerModel(context.bakeLayer(GuardVillagersClient.GUARD)), 0.5F);
 
-        HumanoidModel<GuardBipedRenderState> steve = new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER));
+        // Our own copy of the player mesh, under the mod's own layer id, so resource packs that
+        // replace or animate the vanilla player model (e.g. EMF/Fresh Animations) don't touch guards.
+        HumanoidModel<GuardBipedRenderState> steve = new HumanoidModel(context.bakeLayer(GuardVillagersClient.GUARD_STEVE));
         if (GuardVillagersConfig.useSteveModel)
             this.model = steve;
         else
