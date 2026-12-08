@@ -146,6 +146,31 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     /**
      * Credit - SmellyModder for Biome Specific Textures
      */
+    /**
+     * Terralith biomes whose convention tags don't say what they look like (audited against Terralith 2.6.5).
+     * 1 desert, 2 savanna, 4 jungle, 5 taiga, 6 snow.
+     */
+    private static final java.util.Map<String, Integer> BIOME_VARIANT_OVERRIDES = java.util.Map.ofEntries(
+            java.util.Map.entry("terralith:alpine_highlands", 5),
+            java.util.Map.entry("terralith:cloud_forest", 5),
+            java.util.Map.entry("terralith:lush_valley", 5),
+            java.util.Map.entry("terralith:shield_clearing", 5),
+            java.util.Map.entry("terralith:windswept_spires", 5),
+            java.util.Map.entry("terralith:yellowstone", 5),
+            java.util.Map.entry("terralith:yosemite_cliffs", 5),
+            java.util.Map.entry("terralith:yosemite_lowlands", 5),
+            java.util.Map.entry("terralith:brushland", 2),
+            java.util.Map.entry("terralith:hot_shrubland", 2),
+            java.util.Map.entry("terralith:shrubland", 2),
+            java.util.Map.entry("terralith:volcanic_crater", 2),
+            java.util.Map.entry("terralith:volcanic_peaks", 2),
+            java.util.Map.entry("terralith:savanna_badlands", 2),
+            java.util.Map.entry("terralith:alpha_islands_winter", 6),
+            java.util.Map.entry("terralith:skylands_winter", 6),
+            java.util.Map.entry("terralith:warped_mesa", 1),
+            java.util.Map.entry("terralith:cave/underground_jungle", 4)
+    );
+
     public static int getRandomTypeForBiome(LevelAccessor world, BlockPos pos) {
         Holder<Biome> biome = world.getBiome(pos);
         ResourceKey<VillagerType> type = VillagerType.byBiome(biome);
@@ -155,6 +180,8 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         else if (type == VillagerType.SWAMP) return 3;
         else if (type == VillagerType.SAVANNA) return 2;
         else if (type == VillagerType.DESERT) return 1;
+        Integer override = biome.unwrapKey().map(k -> BIOME_VARIANT_OVERRIDES.get(k.identifier().toString())).orElse(null);
+        if (override != null) return override;
         // Modded biomes (e.g. Terralith) usually fall through to plains above, so use the
         // shared convention biome tags that biome mods add. Snow wins, so snowy badlands is snow.
         if (biome.is(ConventionalBiomeTags.IS_SNOWY) || biome.is(ConventionalBiomeTags.IS_ICY)) return 6;
