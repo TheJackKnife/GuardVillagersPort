@@ -24,18 +24,10 @@ import net.minecraft.world.item.ItemUseAnimation;
 
 public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRenderState, HumanoidModel<GuardBipedRenderState>> {
 
-    private final HumanoidModel<GuardBipedRenderState> normal = this.getModel();
-
     public GuardRenderer(EntityRendererProvider.Context context) {
-        super(context, new GuardVillagerModel(context.bakeLayer(GuardVillagersClient.GUARD)), 0.5F);
-
-        // Our own copy of the player mesh, under the mod's own layer id, so resource packs that
-        // replace or animate the vanilla player model (e.g. EMF/Fresh Animations) don't touch guards.
-        HumanoidModel<GuardBipedRenderState> steve = new GuardHumanModel(context.bakeLayer(GuardVillagersClient.GUARD_STEVE));
-        if (GuardVillagersConfig.useSteveModel)
-            this.model = steve;
-        else
-            this.model = normal;
+        // 26.3: AgeableMobRenderer resets this.model to the model given to super() every frame,
+        // so the body model has to be chosen here rather than swapped in afterwards.
+        super(context, createBodyModel(context), 0.5F);
 
         GuardArmorModel headOuter = new GuardArmorModel(context.bakeLayer(GuardVillagersClient.GUARD_ARMOR_OUTER_HEAD));
         GuardArmorModel chestOuter = new GuardArmorModel(context.bakeLayer(GuardVillagersClient.GUARD_ARMOR_OUTER_CHEST));
@@ -56,6 +48,12 @@ public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRe
             this.addLayer(new HumanoidArmorLayer(this, adult, adult, context.getEquipmentRenderer()));
         }
 
+    }
+
+    private static HumanoidModel<GuardBipedRenderState> createBodyModel(EntityRendererProvider.Context context) {
+        return GuardVillagersConfig.useSteveModel
+                ? new GuardHumanModel(context.bakeLayer(GuardVillagersClient.GUARD_STEVE))
+                : new GuardVillagerModel(context.bakeLayer(GuardVillagersClient.GUARD));
     }
 
     private static void refreshVisibility(HumanoidModel<?> m, EquipmentSlot slot) {
@@ -163,19 +161,6 @@ public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRe
 
     @Override
     public Identifier getTextureLocation(GuardBipedRenderState state) {
-        Identifier tex = textureFor(state);
-        long now = System.currentTimeMillis();
-        if (now - lastTexLog > 5000L) {
-            lastTexLog = now;
-            org.slf4j.LoggerFactory.getLogger("guardvillagers-headdebug").info("[headdebug] texture={} model={} {}",
-                    tex, this.model.getClass().getName(), System.identityHashCode(this.model));
-        }
-        return tex;
-    }
-
-    private static long lastTexLog;
-
-    private Identifier textureFor(GuardBipedRenderState state) {
         return !GuardVillagersConfig.useSteveModel
                 ? GuardVillagers.id(
                 "textures/entity/guard/guard_" + state.guardVariant + ".png")
