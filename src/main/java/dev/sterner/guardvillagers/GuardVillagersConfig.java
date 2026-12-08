@@ -33,10 +33,11 @@ public class GuardVillagersConfig {
     public static boolean guardEntityFormation = true;
     public static boolean clericHealing = true;
     public static boolean armorerRepairGuardEntityArmor = true;
-    public static boolean attackAllMobs = false;
+    public static boolean attackAllMobs = true;
     public static boolean guardAlwaysShield = false;
     public static boolean friendlyFire = true;
-    public static List<String> mobBlackList = new ArrayList<>();
+    // Creepers are left alone by default, like iron golems do, so guards don't blow up villages.
+    public static List<String> mobBlackList = new ArrayList<>(List.of("minecraft:creeper"));
     public static float amountOfHealthRegenerated = 1F;
     public static boolean followHero = true;
     public static double healthModifier = 20D;
