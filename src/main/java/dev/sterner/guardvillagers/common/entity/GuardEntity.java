@@ -75,6 +75,7 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.DamageResistant;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -110,10 +111,6 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     public static final Map<EquipmentSlot, ResourceKey<LootTable>> EQUIPMENT_SLOT_ITEMS = Util.make(Maps.newHashMap(), (slotItems) -> {
         slotItems.put(EquipmentSlot.MAINHAND, GuardEntityLootTables.GUARD_MAIN_HAND);
         slotItems.put(EquipmentSlot.OFFHAND, GuardEntityLootTables.GUARD_OFF_HAND);
-        slotItems.put(EquipmentSlot.HEAD, GuardEntityLootTables.GUARD_HELMET);
-        slotItems.put(EquipmentSlot.CHEST, GuardEntityLootTables.GUARD_CHEST);
-        slotItems.put(EquipmentSlot.LEGS, GuardEntityLootTables.GUARD_LEGGINGS);
-        slotItems.put(EquipmentSlot.FEET, GuardEntityLootTables.GUARD_FEET);
     });
     private final GossipContainer gossips = new GossipContainer();
     public long lastGossipTime;
@@ -506,6 +503,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
                     this.setItemSlot(equipmentslottype, stack);
                 }
             }
+            this.equipBiomeArmor();
             this.spawnWithArmor = false;
         }
 
@@ -594,6 +592,33 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         this.setDropChance(EquipmentSlot.MAINHAND, 100.0F);
         this.setDropChance(EquipmentSlot.OFFHAND, 100.0F);
         this.spawnWithArmor = true;
+    }
+
+    /** Leather dye colours per guard variant (plains, desert, savanna, swamp, jungle, taiga, snow): chest, legs, boots. */
+    private static final int[][] BIOME_ARMOR_COLORS = {
+            {0x704E34, 0x46703A, 0x3E2C1E}, // plains: brown coat, green leggings
+            {0xC48446, 0xB6422C, 0x78502E}, // desert: sand coat, red leggings
+            {0xA8462C, 0xDEAC46, 0x603A24}, // savanna: rust coat, gold leggings
+            {0x3E523A, 0x764680, 0x2C2E26}, // swamp: murky green coat, purple leggings
+            {0x547834, 0xC4A046, 0x46341E}, // jungle: leaf green coat, straw leggings
+            {0x4C3C2E, 0x3A4C7E, 0x30261E}, // taiga: dark brown coat, blue leggings
+            {0xD6DEE6, 0x4270A4, 0x6E6054}, // snow: white coat, blue leggings
+    };
+
+    /** Every guard wears a chainmail helmet and leather armour dyed in its biome's colours. */
+    private void equipBiomeArmor() {
+        int variant = this.getGuardEntityVariant();
+        int[] colors = BIOME_ARMOR_COLORS[variant >= 0 && variant < BIOME_ARMOR_COLORS.length ? variant : 0];
+        this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CHAINMAIL_HELMET));
+        this.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, colors[0]));
+        this.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, colors[1]));
+        this.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, colors[2]));
+    }
+
+    private static ItemStack dyed(Item item, int rgb) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb));
+        return stack;
     }
 
     public List<ItemStack> getStacksFromLootTable(EquipmentSlot slot, ServerLevel serverWorld) {

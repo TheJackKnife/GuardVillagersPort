@@ -11,9 +11,6 @@ def pick(weights):
 lt = "data/guardvillagers/loot_table/entities/"
 w(lt + "guard_main_hand.json", pick([("minecraft:iron_sword", 1), ("minecraft:crossbow", 1)]))
 w(lt + "guard_off_hand.json", pick([(None, 3), ("minecraft:shield", 2)]))
-for slot, name in [("helmet", "helmet"), ("chestplate", "chestplate"), ("legs", "leggings"), ("feet", "boots")]:
-    w(lt + f"guard_{slot}.json", pick([(None, 70), (f"minecraft:chainmail_{name}", 14), (f"minecraft:leather_{name}", 8),
-                                        (f"minecraft:iron_{name}", 6), (f"minecraft:golden_{name}", 2)]))
 w(lt + "guard_entity.json", {"type": "minecraft:entity", "pools": []})
 w("assets/guardvillagers/sounds.json", {
     "entity.guard.ambient": {"subtitle": "subtitles.entity.guard.ambient", "sounds": [{"name": "mob/villager/idle1", "pitch": 0.9}, {"name": "mob/villager/idle2", "pitch": 0.9}, {"name": "mob/villager/idle3", "pitch": 0.9}]},
