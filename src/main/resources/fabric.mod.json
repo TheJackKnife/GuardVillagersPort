@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "guardvillagers",
+  "version": "${version}",
+  "name": "JacksRealGuards",
+  "description": "Better village pest control! Player-shaped village guards for Minecraft 26.3, based on Guard Villagers 2.1.3.",
+  "authors": [
+    "MrSterner"
+  ],
+  "contact": {
+  },
+  "license": "MIT",
+  "icon": "assets/guardvillagers/icon.png",
+  "environment": "*",
+  "accessWidener": "guardvillagers.accesswidener",
+  "entrypoints": {
+    "main": [
+      "dev.sterner.guardvillagers.GuardVillagers"
+    ],
+    "client": [
+      "dev.sterner.guardvillagers.GuardVillagersClient"
+    ]
+  },
+  "mixins": [
+    "guardvillagers.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": ">=26.3 <26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "another-mod": "*"
+  },
+  "contributors": [
+    "Jack (26.3 port)",
+    "seymourimadeit / almightytallestred (original Guard Villagers mod)"
+  ]
+}

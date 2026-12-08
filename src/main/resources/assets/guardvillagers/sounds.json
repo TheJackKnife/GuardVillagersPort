@@ -1,0 +1,45 @@
+{
+  "entity.guard.ambient": {
+    "subtitle": "subtitles.entity.guard.ambient",
+    "sounds": [
+      {
+        "name": "mob/villager/idle1",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/villager/idle2",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/villager/idle3",
+        "pitch": 0.9
+      }
+    ]
+  },
+  "entity.guard.hurt": {
+    "subtitle": "subtitles.entity.guard.hurt",
+    "sounds": [
+      {
+        "name": "mob/villager/hit1",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/villager/hit2",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/villager/hit3",
+        "pitch": 0.9
+      }
+    ]
+  },
+  "entity.guard.death": {
+    "subtitle": "subtitles.entity.guard.death",
+    "sounds": [
+      {
+        "name": "mob/villager/death",
+        "pitch": 0.9
+      }
+    ]
+  }
+}
