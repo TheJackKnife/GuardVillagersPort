@@ -40,7 +40,8 @@ public class GuardVillagersConfig {
     public static List<String> mobBlackList = new ArrayList<>(List.of("minecraft:creeper"));
     public static float amountOfHealthRegenerated = 1F;
     public static boolean followHero = true;
-    public static double healthModifier = 20D;
+    // Twice a villager's 20 health (Jack, 2026-12-08).
+    public static double healthModifier = 40D;
     public static double speedModifier = 0.5D;
     public static double followRangeModifier = 20D;
     public static boolean giveGuardStuffHotv = false;
