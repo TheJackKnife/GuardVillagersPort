@@ -31,7 +31,7 @@ public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRe
 
         // Our own copy of the player mesh, under the mod's own layer id, so resource packs that
         // replace or animate the vanilla player model (e.g. EMF/Fresh Animations) don't touch guards.
-        HumanoidModel<GuardBipedRenderState> steve = new HumanoidModel(context.bakeLayer(GuardVillagersClient.GUARD_STEVE));
+        HumanoidModel<GuardBipedRenderState> steve = new GuardHumanModel(context.bakeLayer(GuardVillagersClient.GUARD_STEVE));
         if (GuardVillagersConfig.useSteveModel)
             this.model = steve;
         else
@@ -163,6 +163,19 @@ public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRe
 
     @Override
     public Identifier getTextureLocation(GuardBipedRenderState state) {
+        Identifier tex = textureFor(state);
+        long now = System.currentTimeMillis();
+        if (now - lastTexLog > 5000L) {
+            lastTexLog = now;
+            org.slf4j.LoggerFactory.getLogger("guardvillagers-headdebug").info("[headdebug] texture={} model={} {}",
+                    tex, this.model.getClass().getName(), System.identityHashCode(this.model));
+        }
+        return tex;
+    }
+
+    private static long lastTexLog;
+
+    private Identifier textureFor(GuardBipedRenderState state) {
         return !GuardVillagersConfig.useSteveModel
                 ? GuardVillagers.id(
                 "textures/entity/guard/guard_" + state.guardVariant + ".png")
