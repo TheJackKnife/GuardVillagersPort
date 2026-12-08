@@ -1,6 +1,6 @@
-# Guard Villagers – unofficial 26.3 Fabric port
+# JacksRealGuards – Minecraft 26.3 (Fabric)
 
-An unofficial port of the Fabric version of **Guard Villagers** to Minecraft 26.3.
+JacksRealGuards (mod id `guardvillagers`) is an unofficial port of the Fabric version of **Guard Villagers** to Minecraft 26.3. The jar is `JacksRealGuards-<version>.jar`.
 
 ## Credit
 

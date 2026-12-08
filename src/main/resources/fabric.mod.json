@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "guardvillagers",
   "version": "${version}",
-  "name": "GuardVillagers",
-  "description": "Better village pest controll! (Unofficial port of Guard Villagers 2.1.3 to Minecraft 26.3.)",
+  "name": "JacksRealGuards",
+  "description": "Better village pest control! Player-shaped village guards for Minecraft 26.3, based on Guard Villagers 2.1.3.",
   "authors": [
     "MrSterner"
   ],
