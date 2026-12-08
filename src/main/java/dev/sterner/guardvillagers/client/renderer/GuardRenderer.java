@@ -44,8 +44,15 @@ public class GuardRenderer extends HumanoidMobRenderer<GuardEntity, GuardBipedRe
         refreshVisibility(legsInner, EquipmentSlot.LEGS);
         refreshVisibility(feetOuter, EquipmentSlot.FEET);
         ArmorModelSet<HumanoidModel<GuardBipedRenderState>> adult = new ArmorModelSet(headOuter, chestOuter, legsInner, feetOuter);
-        this.addLayer(new GuardVillagerHeadLayer(this, new HumanoidModel<>(context.bakeLayer(GuardVillagersClient.GUARD_HEAD))));
-        this.addLayer(new HumanoidArmorLayer(this, adult, adult, context.getEquipmentRenderer()));
+        if (GuardVillagersConfig.useSteveModel) {
+            // Player-shaped guards wear armour shaped like the player's (the villager armour sits 2px higher on the head).
+            ArmorModelSet<HumanoidModel<GuardBipedRenderState>> playerArmor = ArmorModelSet.bake(
+                    ModelLayers.PLAYER_ARMOR, context.getModelSet(), part -> new HumanoidModel<GuardBipedRenderState>(part));
+            this.addLayer(new HumanoidArmorLayer(this, playerArmor, playerArmor, context.getEquipmentRenderer()));
+        } else {
+            this.addLayer(new GuardVillagerHeadLayer(this, new HumanoidModel<>(context.bakeLayer(GuardVillagersClient.GUARD_HEAD))));
+            this.addLayer(new HumanoidArmorLayer(this, adult, adult, context.getEquipmentRenderer()));
+        }
 
     }
 

@@ -46,7 +46,7 @@ public class GuardVillagersConfig {
     public static boolean giveGuardStuffHotv = false;
     public static boolean setGuardPatrolHotv = false;
     public static float chanceToDropEquipment = 100F;
-    public static boolean useSteveModel = false;
+    public static boolean useSteveModel = true;
     public static boolean raidAnimals = false;
     public static boolean witchesVillager = true;
     public static boolean blackSmithHealing = true;
