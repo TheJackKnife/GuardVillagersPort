@@ -76,6 +76,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -144,14 +147,23 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
      * Credit - SmellyModder for Biome Specific Textures
      */
     public static int getRandomTypeForBiome(LevelAccessor world, BlockPos pos) {
-        ResourceKey<VillagerType> type = VillagerType.byBiome(world.getBiome(pos));
+        Holder<Biome> biome = world.getBiome(pos);
+        ResourceKey<VillagerType> type = VillagerType.byBiome(biome);
         if (type == VillagerType.SNOW) return 6;
         else if (type == VillagerType.TAIGA) return 5;
         else if (type == VillagerType.JUNGLE) return 4;
         else if (type == VillagerType.SWAMP) return 3;
         else if (type == VillagerType.SAVANNA) return 2;
         else if (type == VillagerType.DESERT) return 1;
-        else return 0;
+        // Modded biomes (e.g. Terralith) usually fall through to plains above, so use the
+        // shared convention biome tags that biome mods add. Snow wins, so snowy badlands is snow.
+        if (biome.is(ConventionalBiomeTags.IS_SNOWY) || biome.is(ConventionalBiomeTags.IS_ICY)) return 6;
+        if (biome.is(ConventionalBiomeTags.IS_DESERT) || biome.is(ConventionalBiomeTags.IS_BADLANDS)) return 1;
+        if (biome.is(ConventionalBiomeTags.IS_JUNGLE)) return 4;
+        if (biome.is(ConventionalBiomeTags.IS_SAVANNA)) return 2;
+        if (biome.is(ConventionalBiomeTags.IS_SWAMP)) return 3;
+        if (biome.is(ConventionalBiomeTags.IS_TAIGA)) return 5;
+        return 0;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
