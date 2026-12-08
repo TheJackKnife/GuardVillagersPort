@@ -1,12 +1,12 @@
-# JacksRealGuards – Minecraft 26.3 (Fabric)
+# JacksRealGuards – Minecraft 26.4 (Fabric)
 
-JacksRealGuards (mod id `guardvillagers`) is an unofficial port of the Fabric version of **Guard Villagers** to Minecraft 26.3. The jar is `JacksRealGuards-<version>.jar`.
+JacksRealGuards (mod id `guardvillagers`) is an unofficial port of the Fabric version of **Guard Villagers** to Minecraft 26.4 (the 26.3 version is at merge commit 4127db4). The jar is `JacksRealGuards-<version>.jar`.
 
 ## Credit
 
 - Original Guard Villagers mod (Forge/NeoForge): **seymourimadeit / almightytallestred** – https://github.com/seymourimadeit/guardvillagers
 - Fabric port: **MrSterner** – https://github.com/mrsterner/GuardVillagers (branch `26.2`, commit `dc43e85`)
-- 26.3 port: Jack
+- 26.3 and 26.4 ports: Jack
 
 ## Licences
 
@@ -15,7 +15,7 @@ JacksRealGuards (mod id `guardvillagers`) is an unofficial port of the Fabric ve
 
 ## Build
 
-Java 25, Fabric Loader 0.20.1, Fabric API 0.168.0+26.3, Loom 1.19.7.
+Java 25, Fabric Loader 0.20.1, Fabric API 0.169.2+26.4, Loom 1.19.7.
 
 ```
 gradle build

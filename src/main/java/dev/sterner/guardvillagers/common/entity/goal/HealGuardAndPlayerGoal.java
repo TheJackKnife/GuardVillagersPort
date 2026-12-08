@@ -103,7 +103,7 @@ public class HealGuardAndPlayerGoal extends Goal {
                 return;
             }
             float f = this.attackRadius;
-            float distanceFactor = Mth.clamp(f, 0.10F, 0.10F);
+            float distanceFactor = Math.clamp(f, 0.10F, 0.10F);
             this.throwPotion(mob, distanceFactor);
             this.rangedAttackTime = Mth.floor(f * (float) (this.maxRangedAttackTime - this.attackIntervalMin) + (float) this.attackIntervalMin);
         } else if (this.rangedAttackTime < 0) {

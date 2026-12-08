@@ -10,12 +10,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -37,8 +37,6 @@ public class GuardVillagerScreen extends AbstractContainerScreen<GuardVillagerSc
 
     private final Player player;
     private final GuardEntity guardEntity;
-    private float mousePosX;
-    private float mousePosY;
     private boolean buttonPressed;
 
     public GuardVillagerScreen(GuardVillagerScreenHandler handler, Inventory inventory, Component title) {
@@ -72,35 +70,27 @@ public class GuardVillagerScreen extends AbstractContainerScreen<GuardVillagerSc
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.mousePosX = mouseX;
-        this.mousePosY = mouseY;
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-    }
-
-    @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int i = this.leftPos;
         int j = this.topPos;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUARD_GUI_TEXTURES, i, j, 0f, 0f, this.imageWidth, this.imageHeight, 256, 256);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
+        graphics.blit(GuiPipeline.TEXTURED, GUARD_GUI_TEXTURES, i, j, 0f, 0f, this.imageWidth, this.imageHeight, 256, 256);
+        // 26.4: the mouse position now comes from the graphics extractor itself.
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 graphics,
                 i + 26,
                 j + 8,
                 i + 76,
                 j + 80,
-                30,
+                30.0f,
                 0.0625f,
-                this.mousePosX,
-                this.mousePosY,
                 this.guardEntity
         );
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
 
         int health = Mth.ceil(guardEntity.getHealth());
         int armor = guardEntity.getArmorValue();
@@ -111,27 +101,27 @@ public class GuardVillagerScreen extends AbstractContainerScreen<GuardVillagerSc
 
         // Health row
         for (int i = 0; i < 10; i++) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HeartType.CONTAINER.getTexture(false), (i * 8) + 80, 20, 9, 9);
+            graphics.blitSprite(GuiPipeline.TEXTURED, HeartType.CONTAINER.getTexture(false), (i * 8) + 80, 20, 9, 9);
         }
         for (int i = 0; i < health / 2; i++) {
             if (health % 2 != 0 && health / 2 == i + 1) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, heart.getTexture(false), (i * 8) + 80, 20, 9, 9);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, heart.getTexture(true), ((i + 1) * 8) + 80, 20, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, heart.getTexture(false), (i * 8) + 80, 20, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, heart.getTexture(true), ((i + 1) * 8) + 80, 20, 9, 9);
             } else {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, heart.getTexture(false), (i * 8) + 80, 20, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, heart.getTexture(false), (i * 8) + 80, 20, 9, 9);
             }
         }
 
         // Armor row
         for (int i = 0; i < 10; i++) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_EMPTY_TEXTURE, (i * 8) + 80, 30, 9, 9);
+            graphics.blitSprite(GuiPipeline.TEXTURED, ARMOR_EMPTY_TEXTURE, (i * 8) + 80, 30, 9, 9);
         }
         for (int i = 0; i < armor / 2; i++) {
             if (armor % 2 != 0 && armor / 2 == i + 1) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_FULL_TEXTURE, (i * 8) + 80, 30, 9, 9);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_HALF_TEXTURE, ((i + 1) * 8) + 80, 30, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, ARMOR_FULL_TEXTURE, (i * 8) + 80, 30, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, ARMOR_HALF_TEXTURE, ((i + 1) * 8) + 80, 30, 9, 9);
             } else {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_FULL_TEXTURE, (i * 8) + 80, 30, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, ARMOR_FULL_TEXTURE, (i * 8) + 80, 30, 9, 9);
             }
         }
     }
@@ -157,10 +147,10 @@ public class GuardVillagerScreen extends AbstractContainerScreen<GuardVillagerSc
         }
 
         @Override
-        public void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+        public void extractContents(GuiGraphicsExtractor context) {
             WidgetSprites icon = this.requirementsForTexture() ? this.texture : this.newTexture;
-            Identifier resourcelocation = icon.get(this.isFocused(), this.isHoveredOrFocused());
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, resourcelocation, this.getX(), this.getY(), this.width, this.height);
+            Identifier resourcelocation = icon.get(this.isFocused(), this.isHighlighted());
+            context.blitSprite(GuiPipeline.TEXTURED, resourcelocation, this.getX(), this.getY(), this.width, this.height);
         }
     }
 

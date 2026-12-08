@@ -24,6 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -54,7 +55,7 @@ public class GuardVillagers implements ModInitializer {
     public static final EntityType<GuardEntity> GUARD_VILLAGER =  EntityType.Builder.of(GuardEntity::new, MobCategory.CREATURE).sized(0.6F, 1.8F).build(GUARD_VILLAGER_KEY);
 
     public static final ResourceKey<Item> GUARD_SPAWN_EGG_KEY = ResourceKey.create(Registries.ITEM, id("guard_spawn_egg"));
-    public static final Item GUARD_SPAWN_EGG = registerItem(GUARD_SPAWN_EGG_KEY, SpawnEggItem::new, new Item.Properties().spawnEgg(GUARD_VILLAGER));
+    public static final Item GUARD_SPAWN_EGG = registerItem(GUARD_SPAWN_EGG_KEY, SpawnEggItem::new, new Item.Properties().spawns(GUARD_VILLAGER).dispensed(DispenseBehaviorIds.SPAWN_EGG));
 
     public static InteractionHand getHandWith(LivingEntity livingEntity, Predicate<Item> itemPredicate) {
         return itemPredicate.test(livingEntity.getMainHandItem().getItem()) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
@@ -104,7 +105,7 @@ public class GuardVillagers implements ModInitializer {
                 // 26.3 has no "assignProfessionWhenSpawned" flag any more; VillagerStructureSpawnMixin tags villagers
                 // placed by structure generation, and the tag is removed here so each one gets a single roll.
                 villagerEntity.removeTag(STRUCTURE_SPAWNED_TAG);
-                var spawnChance = Mth.clamp(GuardVillagersConfig.spawnChancePerVillager, 0f, 1f);
+                var spawnChance = Math.clamp(GuardVillagersConfig.spawnChancePerVillager, 0f, 1f);
                 if (world.getRandom().nextFloat() < spawnChance) {
                     GuardEntity guardEntity = GUARD_VILLAGER.create(world, EntitySpawnReason.MOB_SUMMONED);
                     guardEntity.spawnWithArmor= true;

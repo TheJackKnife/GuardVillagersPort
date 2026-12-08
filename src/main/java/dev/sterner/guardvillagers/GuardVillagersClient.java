@@ -5,10 +5,14 @@ import dev.sterner.guardvillagers.client.model.GuardSteveModel;
 import dev.sterner.guardvillagers.client.model.GuardVillagerModel;
 import dev.sterner.guardvillagers.client.renderer.GuardRenderer;
 import dev.sterner.guardvillagers.client.screen.GuardVillagerScreen;
+import dev.sterner.guardvillagers.common.screenhandler.GuardVillagerScreenHandler;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
 import static dev.sterner.guardvillagers.GuardVillagers.*;
@@ -26,7 +30,10 @@ public class GuardVillagersClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        MenuScreens.register(GUARD_SCREEN_HANDLER, GuardVillagerScreen::new);
+        // 26.4: menu screens and entity renderers are client registries now. Fabric keeps them
+        // unfrozen until the client has finished initialising mods, so registering here is fine.
+        MenuScreens.ScreenConstructor<GuardVillagerScreenHandler, GuardVillagerScreen> guardScreen = GuardVillagerScreen::new;
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(GUARD_SCREEN_HANDLER), guardScreen);
 
         ModelLayerRegistry.registerModelLayer(GUARD, GuardVillagerModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(GUARD_HEAD, GuardVillagerModel::createHeadLayer);
@@ -35,6 +42,6 @@ public class GuardVillagersClient implements ClientModInitializer {
         ModelLayerRegistry.registerModelLayer(GUARD_ARMOR_OUTER_CHEST, GuardArmorModel::createOuterArmorLayer);
         ModelLayerRegistry.registerModelLayer(GUARD_ARMOR_OUTER_FEET, GuardArmorModel::createOuterArmorLayer);
         ModelLayerRegistry.registerModelLayer(GUARD_ARMOR_INNER_LEGS, GuardArmorModel::createInnerArmorLayer);
-        EntityRendererRegistry.register(GUARD_VILLAGER, GuardRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, GUARD_VILLAGER, GuardRenderer::new);
     }
 }

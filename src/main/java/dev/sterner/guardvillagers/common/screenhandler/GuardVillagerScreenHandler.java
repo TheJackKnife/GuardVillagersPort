@@ -34,7 +34,7 @@ public class GuardVillagerScreenHandler extends AbstractContainerMenu {
         this.player = playerInventory.player;
         this.guardEntity = guardEntity;
         inventory.startOpen(playerInventory.player);
-        this.addSlot(new Slot(guardInventory, 0, 8, 9) {
+        this.addSlot(new Slot(guardInventory, 0, 8, 9, Slot.Section.EQUIPMENT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return EQUIPMENT_SLOT_ORDER[0] == guardEntity.getEquipmentSlotForItem(stack) && GuardVillagers.hotvChecker(player, guardEntity);
@@ -61,7 +61,7 @@ public class GuardVillagerScreenHandler extends AbstractContainerMenu {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_HELMET;
             }
         });
-        this.addSlot(new Slot(guardInventory, 1, 8, 26) {
+        this.addSlot(new Slot(guardInventory, 1, 8, 26, Slot.Section.EQUIPMENT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return EQUIPMENT_SLOT_ORDER[1] == guardEntity.getEquipmentSlotForItem(stack) && GuardVillagers.hotvChecker(player, guardEntity);
@@ -88,7 +88,7 @@ public class GuardVillagerScreenHandler extends AbstractContainerMenu {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE;
             }
         });
-        this.addSlot(new Slot(guardInventory, 2, 8, 44) {
+        this.addSlot(new Slot(guardInventory, 2, 8, 44, Slot.Section.EQUIPMENT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return EQUIPMENT_SLOT_ORDER[2] == guardEntity.getEquipmentSlotForItem(stack) && GuardVillagers.hotvChecker(player, guardEntity);
@@ -115,7 +115,7 @@ public class GuardVillagerScreenHandler extends AbstractContainerMenu {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS;
             }
         });
-        this.addSlot(new Slot(guardInventory, 3, 8, 62) {
+        this.addSlot(new Slot(guardInventory, 3, 8, 62, Slot.Section.EQUIPMENT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return EQUIPMENT_SLOT_ORDER[3] == guardEntity.getEquipmentSlotForItem(stack) && GuardVillagers.hotvChecker(playerInventory.player, guardEntity);
@@ -142,7 +142,7 @@ public class GuardVillagerScreenHandler extends AbstractContainerMenu {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS;
             }
         });
-        this.addSlot(new Slot(guardInventory, 4, 77, 62) {
+        this.addSlot(new Slot(guardInventory, 4, 77, 62, Slot.Section.EQUIPMENT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return GuardVillagers.hotvChecker(playerInventory.player, guardEntity);
@@ -165,7 +165,7 @@ public class GuardVillagerScreenHandler extends AbstractContainerMenu {
             }
         });
 
-        this.addSlot(new Slot(guardInventory, 5, 77, 44) {
+        this.addSlot(new Slot(guardInventory, 5, 77, 44, Slot.Section.EQUIPMENT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return GuardVillagers.hotvChecker(playerInventory.player, guardEntity);
@@ -184,12 +184,12 @@ public class GuardVillagerScreenHandler extends AbstractContainerMenu {
         });
         for (int l = 0; l < 3; ++l) {
             for (int j1 = 0; j1 < 9; ++j1) {
-                this.addSlot(new Slot(playerInventory, j1 + (l + 1) * 9, 8 + j1 * 18, 84 + l * 18));
+                this.addSlot(new Slot(playerInventory, j1 + (l + 1) * 9, 8 + j1 * 18, 84 + l * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int i1 = 0; i1 < 9; ++i1) {
-            this.addSlot(new Slot(playerInventory, i1, 8 + i1 * 18, 142));
+            this.addSlot(new Slot(playerInventory, i1, 8 + i1 * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
