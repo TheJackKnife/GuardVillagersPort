@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.tags.BlockTags;
 
 import java.util.EnumSet;
@@ -17,7 +18,8 @@ import java.util.Optional;
 /**
  * When a guard has nothing to fight and any of its gear is below half durability, it walks to an
  * anvil (or, if there's none close by, a smith's workstation: blast furnace, grindstone or smithing
- * table), works on it for 3 seconds and comes away with all its gear fully repaired. Free, and the
+ * table), works on it for 3 seconds and comes away with its gear fully repaired. Guards carry iron,
+ * so this covers everything up to iron; diamond and netherite gear isn't repaired. Free, and the
  * anvil isn't damaged. Gear is checked every 5 seconds; a guard looks for a station at most once a minute.
  */
 public class GuardRepairGearGoal extends Goal {
@@ -40,10 +42,17 @@ public class GuardRepairGearGoal extends Goal {
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
+    /** Guards carry iron, so they can fix anything up to iron. Diamond and netherite gear is left alone. */
+    private static boolean canFix(ItemStack stack) {
+        return stack.isDamaged()
+                && !stack.isValidRepairItem(new ItemStack(Items.DIAMOND))
+                && !stack.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT));
+    }
+
     private boolean gearWorn() {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = this.guard.getItemBySlot(slot);
-            if (stack.isDamaged() && stack.getDamageValue() * 2 >= stack.getMaxDamage()) return true;
+            if (canFix(stack) && stack.getDamageValue() * 2 >= stack.getMaxDamage()) return true;
         }
         return false;
     }
@@ -105,7 +114,7 @@ public class GuardRepairGearGoal extends Goal {
         if (this.workTicks >= WORK_TICKS) {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 ItemStack stack = this.guard.getItemBySlot(slot);
-                if (stack.isDamaged()) stack.setDamageValue(0);
+                if (canFix(stack)) stack.setDamageValue(0);
             }
             this.station = null;
         }
