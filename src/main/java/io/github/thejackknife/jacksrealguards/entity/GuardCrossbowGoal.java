@@ -33,7 +33,7 @@ public class GuardCrossbowGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = this.guard.getTarget();
-        return target != null && target.isAlive() && this.guard.isHoldingCrossbow();
+        return target != null && target.isAlive() && this.guard.isHoldingCrossbow() && !this.guard.isEating();
     }
 
     @Override

@@ -2,6 +2,7 @@ package io.github.thejackknife.jacksrealguards.menu;
 
 import io.github.thejackknife.jacksrealguards.JacksRealGuards;
 import io.github.thejackknife.jacksrealguards.entity.GuardEntity;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -14,20 +15,22 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The guard's gear screen: helmet, chestplate, leggings and boots down the left, weapon and
- * off-hand on the right, the player's inventory below.
+ * The guard's gear screen: helmet, chestplate, leggings and boots down the left; weapon, off-hand
+ * (shield) and food on the right; the player's inventory below.
  */
 public class GuardMenu extends AbstractContainerMenu {
     /** Guard slots in menu order, with where they sit on the screen texture. */
     static final EquipmentSlot[] GEAR = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
             EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
-    private static final int[][] GEAR_XY = {{8, 9}, {8, 26}, {8, 44}, {8, 62}, {77, 44}, {77, 62}};
+    /** Menu index of the food slot, after the six equipment slots. */
+    static final int FOOD_SLOT = GEAR.length;
+    private static final int[][] SLOT_XY = {{8, 9}, {8, 26}, {8, 44}, {8, 62}, {77, 44}, {77, 62}, {95, 62}};
     private static final Identifier[] EMPTY_ICONS = {
             InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
             InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS,
-            null, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD};
-    private static final int GEAR_SLOTS = GEAR.length;
+            null, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD, null};
+    private static final int GEAR_SLOTS = GEAR.length + 1;
     private static final int PLAYER_SLOTS_END = GEAR_SLOTS + 36;
 
     private final GuardEntity guard;
@@ -48,7 +51,7 @@ public class GuardMenu extends AbstractContainerMenu {
         super(JacksRealGuards.GUARD_MENU, containerId);
         this.guard = guard;
         for (int i = 0; i < GEAR_SLOTS; i++) {
-            this.addSlot(new GearSlot(gear, i, GEAR_XY[i][0], GEAR_XY[i][1]));
+            this.addSlot(new GearSlot(gear, i, SLOT_XY[i][0], SLOT_XY[i][1]));
         }
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
@@ -101,9 +104,10 @@ public class GuardMenu extends AbstractContainerMenu {
         return original;
     }
 
-    /** Armour goes to its own slot, anything else to an empty hand. */
+    /** Food goes to the food slot, armour to its own slot, anything else to an empty hand. */
     private boolean moveToGuard(ItemStack stack) {
-        for (int i = 0; i < GEAR_SLOTS; i++) {
+        if (this.slots.get(FOOD_SLOT).mayPlace(stack)) return this.moveItemStackTo(stack, FOOD_SLOT, FOOD_SLOT + 1, false);
+        for (int i = 0; i < GEAR.length; i++) {
             Slot gearSlot = this.slots.get(i);
             if (!gearSlot.hasItem() && gearSlot.mayPlace(stack)) {
                 return this.moveItemStackTo(stack, i, i + 1, false);
@@ -113,22 +117,24 @@ public class GuardMenu extends AbstractContainerMenu {
     }
 
     private class GearSlot extends Slot {
+        /** null for the food slot. */
         private final EquipmentSlot equipmentSlot;
 
         GearSlot(Container gear, int index, int x, int y) {
             super(gear, index, x, y);
-            this.equipmentSlot = GEAR[index];
+            this.equipmentSlot = index < GEAR.length ? GEAR[index] : null;
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
+            if (this.equipmentSlot == null) return stack.has(DataComponents.FOOD);
             if (!this.equipmentSlot.isArmor()) return true;
             return GuardMenu.this.guard != null && GuardMenu.this.guard.getEquipmentSlotForItem(stack) == this.equipmentSlot;
         }
 
         @Override
         public int getMaxStackSize() {
-            return this.equipmentSlot.isArmor() ? 1 : super.getMaxStackSize();
+            return this.equipmentSlot != null && this.equipmentSlot.isArmor() ? 1 : super.getMaxStackSize();
         }
 
         @Override
@@ -137,7 +143,7 @@ public class GuardMenu extends AbstractContainerMenu {
         }
     }
 
-    /** Six slots that mirror the guard's equipment; every change is written straight back to the guard. */
+    /** Mirrors the guard's six equipment slots and its food; every change is written straight back to the guard. */
     private static class GuardGear extends SimpleContainer {
         private final GuardEntity guard;
         private boolean filled;
@@ -145,9 +151,10 @@ public class GuardMenu extends AbstractContainerMenu {
         GuardGear(GuardEntity guard) {
             super(GEAR_SLOTS);
             this.guard = guard;
-            for (int i = 0; i < GEAR_SLOTS; i++) {
+            for (int i = 0; i < GEAR.length; i++) {
                 this.setItem(i, guard.getItemBySlot(GEAR[i]));
             }
+            this.setItem(FOOD_SLOT, guard.getFood());
             this.filled = true;
         }
 
@@ -155,9 +162,10 @@ public class GuardMenu extends AbstractContainerMenu {
         public void setChanged() {
             super.setChanged();
             if (!this.filled) return;
-            for (int i = 0; i < GEAR_SLOTS; i++) {
+            for (int i = 0; i < GEAR.length; i++) {
                 this.guard.setItemSlot(GEAR[i], this.getItem(i));
             }
+            this.guard.setFood(this.getItem(FOOD_SLOT));
         }
     }
 }

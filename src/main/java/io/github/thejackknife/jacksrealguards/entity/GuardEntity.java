@@ -5,7 +5,6 @@ import io.github.thejackknife.jacksrealguards.JacksRealGuardsConfig;
 import io.github.thejackknife.jacksrealguards.menu.GuardMenu;
 import io.github.thejackknife.jacksrealguards.menu.GuardMenuData;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -46,7 +45,6 @@ import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,7 +57,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 /**
  * A village guard. Guards fight every mob that would attack a player (creepers aside), go after anything that attacks a villager and call
  * other guards and iron golems in to help. They carry a sword or a crossbow and wear leather
- * armour dyed in their biome's colours. Food in the off-hand is eaten to heal. Right-clicking one opens its gear screen.
+ * armour dyed in their biome's colours. A shield in the off-hand is raised against close or shooting enemies, and food in the food slot is eaten to heal. Right-clicking one opens its gear screen.
  */
 public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, RangedAttackMob {
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(GuardEntity.class, EntityDataSerializers.INT);
@@ -70,6 +68,9 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
             EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND};
 
     private boolean gearScreenOpen;
+    private boolean eating;
+    /** Food the guard eats to heal. Kept apart from the off-hand, which holds the shield. */
+    private ItemStack food = ItemStack.EMPTY;
     private boolean needsStartingGear;
 
     public GuardEntity(EntityType<? extends GuardEntity> type, Level level) {
@@ -98,6 +99,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(0, new GuardEatGoal(this));
+        this.goalSelector.addGoal(1, new GuardShieldGoal(this));
         this.goalSelector.addGoal(1, new GuardCrossbowGoal(this, 0.9, 12.0));
         this.goalSelector.addGoal(1, new GuardMeleeGoal(this, 0.9));
         if (JacksRealGuardsConfig.guardsOpenDoors) this.goalSelector.addGoal(2, new OpenDoorGoal(this, true));
@@ -163,12 +165,29 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         return false;
     }
 
-    /** Food only feeds players in vanilla, so a guard heals by the food's value when it finishes eating. */
+    public ItemStack getFood() {
+        return this.food;
+    }
+
+    public void setFood(ItemStack stack) {
+        this.food = stack.isEmpty() ? ItemStack.EMPTY : stack;
+    }
+
+    public boolean isEating() {
+        return this.eating;
+    }
+
+    public void setEating(boolean eating) {
+        this.eating = eating;
+    }
+
     @Override
-    protected void completeUsingItem() {
-        FoodProperties food = this.useItem.get(DataComponents.FOOD);
-        super.completeUsingItem();
-        if (food != null && !this.level().isClientSide()) this.heal(food.nutrition());
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+        super.dropCustomDeathLoot(level, source, killedByPlayer);
+        if (!this.food.isEmpty()) {
+            this.spawnAtLocation(level, this.food);
+            this.food = ItemStack.EMPTY;
+        }
     }
 
     // ---- Weapons ----
@@ -248,12 +267,14 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     public void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("Type", this.getVariant());
+        if (!this.food.isEmpty()) output.store("Food", ItemStack.CODEC, this.food);
     }
 
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         this.setVariant(input.getIntOr("Type", GuardVariants.PLAINS));
+        this.food = input.read("Food", ItemStack.CODEC).orElse(ItemStack.EMPTY);
 
         // Guards saved by earlier versions keep their gear in an "Inventory" list; move it onto the guard.
         input.childrenList("Inventory").ifPresent(list -> {
