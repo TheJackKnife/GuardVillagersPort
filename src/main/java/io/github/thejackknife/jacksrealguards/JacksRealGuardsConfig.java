@@ -36,6 +36,31 @@ public final class JacksRealGuardsConfig {
     /** How far (blocks) a guard or a hurt villager calls other guards and iron golems from. */
     public static double helpRange = 16.0;
     public static boolean guardsOpenDoors = true;
+    // Features. Each one can be switched off; a switched-off feature costs nothing.
+    /** Sword guards block with a shield from their off-hand. */
+    public static boolean shields = true;
+    /** Hurt guards eat food from their food slot. */
+    public static boolean eating = true;
+    /** Before eating, hurt guards step back from the fight (behind a golem if one is near). */
+    public static boolean fallBackWhenHurt = true;
+    /** Guards ring the village bell when hostile mobs show up. */
+    public static boolean ringBell = true;
+    /** Guards gather at a bell a player rings. */
+    public static boolean answerPlayerBell = true;
+    /** Guards repair damaged iron golems for free. */
+    public static boolean repairGolems = true;
+    /** At night, half the guards stand watch at the village edge. */
+    public static boolean nightWatch = true;
+    /** Guards call nearby guards and iron golems to help; a hurt villager does too. */
+    public static boolean callForHelp = true;
+    /** Guards go after mobs attacking villagers. */
+    public static boolean defendVillagers = true;
+    /** Sneak-right-click an unemployed or nitwit villager with a sword or crossbow to make a guard. */
+    public static boolean convertVillagers = true;
+    /** New villages come with guards. */
+    public static boolean spawnInVillages = true;
+    /** Right-clicking a guard opens its gear screen. */
+    public static boolean gearScreen = true;
     /** Night watch: how far from the bell (blocks) beds and job blocks count as part of the village. */
     public static int villageRadius = 40;
     /** Night watch: a bed or job block with nothing else within this many blocks is ignored. */
@@ -63,6 +88,18 @@ public final class JacksRealGuardsConfig {
         spawnChancePerVillager = (float) readDouble(in, "spawnChancePerVillager", spawnChancePerVillager);
         helpRange = readDouble(in, "helpRange", helpRange);
         guardsOpenDoors = readBoolean(in, "guardsOpenDoors", guardsOpenDoors);
+        shields = readBoolean(in, "shields", shields);
+        eating = readBoolean(in, "eating", eating);
+        fallBackWhenHurt = readBoolean(in, "fallBackWhenHurt", fallBackWhenHurt);
+        ringBell = readBoolean(in, "ringBell", ringBell);
+        answerPlayerBell = readBoolean(in, "answerPlayerBell", answerPlayerBell);
+        repairGolems = readBoolean(in, "repairGolems", repairGolems);
+        nightWatch = readBoolean(in, "nightWatch", nightWatch);
+        callForHelp = readBoolean(in, "callForHelp", callForHelp);
+        defendVillagers = readBoolean(in, "defendVillagers", defendVillagers);
+        convertVillagers = readBoolean(in, "convertVillagers", convertVillagers);
+        spawnInVillages = readBoolean(in, "spawnInVillages", spawnInVillages);
+        gearScreen = readBoolean(in, "gearScreen", gearScreen);
         villageRadius = (int) readDouble(in, "villageRadius", villageRadius);
         villageOutlierGap = (int) readDouble(in, "villageOutlierGap", villageOutlierGap);
 
@@ -75,6 +112,18 @@ public final class JacksRealGuardsConfig {
         out.setProperty("spawnChancePerVillager", Float.toString(spawnChancePerVillager));
         out.setProperty("helpRange", Double.toString(helpRange));
         out.setProperty("guardsOpenDoors", Boolean.toString(guardsOpenDoors));
+        out.setProperty("shields", Boolean.toString(shields));
+        out.setProperty("eating", Boolean.toString(eating));
+        out.setProperty("fallBackWhenHurt", Boolean.toString(fallBackWhenHurt));
+        out.setProperty("ringBell", Boolean.toString(ringBell));
+        out.setProperty("answerPlayerBell", Boolean.toString(answerPlayerBell));
+        out.setProperty("repairGolems", Boolean.toString(repairGolems));
+        out.setProperty("nightWatch", Boolean.toString(nightWatch));
+        out.setProperty("callForHelp", Boolean.toString(callForHelp));
+        out.setProperty("defendVillagers", Boolean.toString(defendVillagers));
+        out.setProperty("convertVillagers", Boolean.toString(convertVillagers));
+        out.setProperty("spawnInVillages", Boolean.toString(spawnInVillages));
+        out.setProperty("gearScreen", Boolean.toString(gearScreen));
         out.setProperty("villageRadius", Integer.toString(villageRadius));
         out.setProperty("villageOutlierGap", Integer.toString(villageOutlierGap));
         try {

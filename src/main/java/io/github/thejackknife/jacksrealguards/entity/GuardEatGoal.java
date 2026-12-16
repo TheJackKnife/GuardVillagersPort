@@ -1,5 +1,6 @@
 package io.github.thejackknife.jacksrealguards.entity;
 
+import io.github.thejackknife.jacksrealguards.JacksRealGuardsConfig;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,7 +56,7 @@ public class GuardEatGoal extends Goal {
         this.ticks = 0;
         this.retreatTicks = 0;
         if (this.guard.isUsingItem()) this.guard.stopUsingItem();
-        if (this.enemyClose()) {
+        if (JacksRealGuardsConfig.fallBackWhenHurt && this.enemyClose()) {
             this.fallBack();
         } else {
             this.guard.getNavigation().stop();
@@ -85,7 +86,7 @@ public class GuardEatGoal extends Goal {
 
     @Override
     public void tick() {
-        if (this.ticks == 0 && this.retreatTicks < MAX_RETREAT_TICKS && this.enemyClose()) {
+        if (this.ticks == 0 && JacksRealGuardsConfig.fallBackWhenHurt && this.retreatTicks < MAX_RETREAT_TICKS && this.enemyClose()) {
             this.retreatTicks++;
             if (this.retreatTicks % 20 == 0 || this.guard.getNavigation().isDone()) this.fallBack();
             return;

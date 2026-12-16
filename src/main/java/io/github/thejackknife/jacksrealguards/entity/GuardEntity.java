@@ -103,15 +103,15 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(0, new GuardEatGoal(this));
-        this.goalSelector.addGoal(0, new GuardRingBellGoal(this));
-        this.goalSelector.addGoal(1, new GuardShieldGoal(this));
+        if (JacksRealGuardsConfig.eating) this.goalSelector.addGoal(0, new GuardEatGoal(this));
+        if (JacksRealGuardsConfig.ringBell) this.goalSelector.addGoal(0, new GuardRingBellGoal(this));
+        if (JacksRealGuardsConfig.shields) this.goalSelector.addGoal(1, new GuardShieldGoal(this));
         this.goalSelector.addGoal(1, new GuardCrossbowGoal(this, 0.9, 12.0));
         this.goalSelector.addGoal(1, new GuardMeleeGoal(this, 0.9));
         if (JacksRealGuardsConfig.guardsOpenDoors) this.goalSelector.addGoal(2, new OpenDoorGoal(this, true));
-        this.goalSelector.addGoal(2, new GuardRallyGoal(this));
-        this.goalSelector.addGoal(2, new GuardRepairGolemGoal(this));
-        this.goalSelector.addGoal(3, new GuardNightWatchGoal(this));
+        if (JacksRealGuardsConfig.answerPlayerBell) this.goalSelector.addGoal(2, new GuardRallyGoal(this));
+        if (JacksRealGuardsConfig.repairGolems) this.goalSelector.addGoal(2, new GuardRepairGolemGoal(this));
+        if (JacksRealGuardsConfig.nightWatch) this.goalSelector.addGoal(3, new GuardNightWatchGoal(this));
         this.goalSelector.addGoal(3, new MoveBackToVillageGoal(this, 0.6, false));
         this.goalSelector.addGoal(4, new GolemRandomStrollInVillageGoal(this, 0.6));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6));
@@ -121,7 +121,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
 
         // Whoever hurts a guard becomes its target, and nearby guards join in.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, GuardEntity.class, IronGolem.class, AbstractVillager.class).setAlertOthers());
-        this.targetSelector.addGoal(2, new DefendVillagersGoal(this));
+        if (JacksRealGuardsConfig.defendVillagers) this.targetSelector.addGoal(2, new DefendVillagersGoal(this));
         // Every mob that would attack a player, except ignoredMobs (creepers): all hostile mobs, plus
         // neutral ones (endermen, piglins, wolves, bees...) while they are after a player.
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
@@ -145,7 +145,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         if (target != null && GuardHelp.isVillageFriend(target)) return;
         LivingEntity before = this.getTarget();
         super.setTarget(target);
-        if (target != null && target != before && this.tickCount >= this.nextCallForHelpTick) {
+        if (JacksRealGuardsConfig.callForHelp && target != null && target != before && this.tickCount >= this.nextCallForHelpTick) {
             // Call out: guards and iron golems nearby come and help. At most once every 2 seconds.
             this.nextCallForHelpTick = this.tickCount + 40;
             GuardHelp.callHelp(this, target);
@@ -315,7 +315,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (player.isSecondaryUseActive() || this.getTarget() == player) return super.mobInteract(player, hand);
+        if (!JacksRealGuardsConfig.gearScreen || player.isSecondaryUseActive() || this.getTarget() == player) return super.mobInteract(player, hand);
         if (player instanceof ServerPlayer serverPlayer) this.openGearScreen(serverPlayer);
         return InteractionResult.SUCCESS;
     }

@@ -86,10 +86,11 @@ public class JacksRealGuards implements ModInitializer {
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("spawn_eggs")))
                 .register(output -> output.accept(GUARD_SPAWN_EGG));
 
-        ServerEntityEvents.ENTITY_LOAD.register(JacksRealGuards::maybeSpawnVillageGuard);
+        // Only hook into the game for features that are switched on.
+        if (JacksRealGuardsConfig.spawnInVillages) ServerEntityEvents.ENTITY_LOAD.register(JacksRealGuards::maybeSpawnVillageGuard);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(JacksRealGuards::onDamage);
-        UseEntityCallback.EVENT.register(JacksRealGuards::onUseEntity);
-        UseBlockCallback.EVENT.register(JacksRealGuards::onUseBlock);
+        if (JacksRealGuardsConfig.convertVillagers) UseEntityCallback.EVENT.register(JacksRealGuards::onUseEntity);
+        if (JacksRealGuardsConfig.answerPlayerBell) UseBlockCallback.EVENT.register(JacksRealGuards::onUseBlock);
     }
 
     /** New villages: each villager placed with the village may bring a guard along. */
@@ -113,7 +114,7 @@ public class JacksRealGuards implements ModInitializer {
     private static boolean onDamage(LivingEntity victim, DamageSource source, float amount) {
         Entity attacker = source.getEntity();
         if (attacker instanceof GuardEntity && GuardHelp.isVillageFriend(victim)) return false;
-        if (victim instanceof AbstractVillager && attacker instanceof LivingEntity enemy) {
+        if (JacksRealGuardsConfig.callForHelp && victim instanceof AbstractVillager && attacker instanceof LivingEntity enemy) {
             GuardHelp.callHelp(victim, enemy);
         }
         return true;
