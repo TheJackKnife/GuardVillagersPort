@@ -13,10 +13,11 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * The guard's gear screen: helmet, chestplate, leggings and boots down the left; weapon, off-hand
- * (shield) and food on the right; the player's inventory below.
+ * (shield), food and diamonds on the right; the player's inventory below.
  */
 public class GuardMenu extends AbstractContainerMenu {
     /** Guard slots in menu order, with where they sit on the screen texture. */
@@ -25,12 +26,14 @@ public class GuardMenu extends AbstractContainerMenu {
             EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
     /** Menu index of the food slot, after the six equipment slots. */
     static final int FOOD_SLOT = GEAR.length;
-    private static final int[][] SLOT_XY = {{8, 9}, {8, 26}, {8, 44}, {8, 62}, {77, 44}, {77, 62}, {95, 62}};
+    /** Menu index of the diamond slot (diamonds for repairing diamond and netherite gear). */
+    static final int DIAMOND_SLOT = GEAR.length + 1;
+    private static final int[][] SLOT_XY = {{8, 9}, {8, 26}, {8, 44}, {8, 62}, {77, 44}, {77, 62}, {95, 62}, {113, 62}};
     private static final Identifier[] EMPTY_ICONS = {
             InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
             InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS,
-            null, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD, null};
-    private static final int GEAR_SLOTS = GEAR.length + 1;
+            null, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD, null, null};
+    private static final int GEAR_SLOTS = GEAR.length + 2;
     private static final int PLAYER_SLOTS_END = GEAR_SLOTS + 36;
 
     private final GuardEntity guard;
@@ -107,6 +110,7 @@ public class GuardMenu extends AbstractContainerMenu {
     /** Food goes to the food slot, armour to its own slot, anything else to an empty hand. */
     private boolean moveToGuard(ItemStack stack) {
         if (this.slots.get(FOOD_SLOT).mayPlace(stack)) return this.moveItemStackTo(stack, FOOD_SLOT, FOOD_SLOT + 1, false);
+        if (this.slots.get(DIAMOND_SLOT).mayPlace(stack)) return this.moveItemStackTo(stack, DIAMOND_SLOT, DIAMOND_SLOT + 1, false);
         for (int i = 0; i < GEAR.length; i++) {
             Slot gearSlot = this.slots.get(i);
             if (!gearSlot.hasItem() && gearSlot.mayPlace(stack)) {
@@ -127,6 +131,7 @@ public class GuardMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
+            if (this.getContainerSlot() == DIAMOND_SLOT) return stack.is(Items.DIAMOND);
             if (this.equipmentSlot == null) return stack.has(DataComponents.FOOD);
             if (!this.equipmentSlot.isArmor()) return true;
             return GuardMenu.this.guard != null && GuardMenu.this.guard.getEquipmentSlotForItem(stack) == this.equipmentSlot;
@@ -155,6 +160,7 @@ public class GuardMenu extends AbstractContainerMenu {
                 this.setItem(i, guard.getItemBySlot(GEAR[i]));
             }
             this.setItem(FOOD_SLOT, guard.getFood());
+            this.setItem(DIAMOND_SLOT, guard.getDiamonds());
             this.filled = true;
         }
 
@@ -166,6 +172,7 @@ public class GuardMenu extends AbstractContainerMenu {
                 this.guard.setItemSlot(GEAR[i], this.getItem(i));
             }
             this.guard.setFood(this.getItem(FOOD_SLOT));
+            this.guard.setDiamonds(this.getItem(DIAMOND_SLOT));
         }
     }
 }

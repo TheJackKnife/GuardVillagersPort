@@ -19,7 +19,8 @@ import java.util.Optional;
  * When a guard has nothing to fight and any of its gear is below half durability, it walks to an
  * anvil (or, if there's none close by, a smith's workstation: blast furnace, grindstone or smithing
  * table), works on it for 3 seconds and comes away with its gear fully repaired. Guards carry iron,
- * so this covers everything up to iron; diamond and netherite gear isn't repaired. Free, and the
+ * so everything up to iron is free; diamond and netherite gear uses diamonds from the guard's
+ * diamond slot, one per quarter of durability, as at a player's anvil. The
  * anvil isn't damaged. Gear is checked every 5 seconds; a guard looks for a station at most once a minute.
  */
 public class GuardRepairGearGoal extends Goal {
@@ -42,17 +43,22 @@ public class GuardRepairGearGoal extends Goal {
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
-    /** Guards carry iron, so they can fix anything up to iron. Diamond and netherite gear is left alone. */
-    private static boolean canFix(ItemStack stack) {
-        return stack.isDamaged()
-                && !stack.isValidRepairItem(new ItemStack(Items.DIAMOND))
-                && !stack.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT));
+    private static boolean needsDiamonds(ItemStack stack) {
+        return stack.isValidRepairItem(new ItemStack(Items.DIAMOND)) || stack.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT));
+    }
+
+    /**
+     * Guards carry iron, so anything up to iron is fixed for free. Diamond and netherite gear
+     * needs diamonds from the guard's diamond slot.
+     */
+    private boolean canFix(ItemStack stack) {
+        return stack.isDamaged() && (!needsDiamonds(stack) || !this.guard.getDiamonds().isEmpty());
     }
 
     private boolean gearWorn() {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = this.guard.getItemBySlot(slot);
-            if (canFix(stack) && stack.getDamageValue() * 2 >= stack.getMaxDamage()) return true;
+            if (this.canFix(stack) && stack.getDamageValue() * 2 >= stack.getMaxDamage()) return true;
         }
         return false;
     }
@@ -114,7 +120,19 @@ public class GuardRepairGearGoal extends Goal {
         if (this.workTicks >= WORK_TICKS) {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 ItemStack stack = this.guard.getItemBySlot(slot);
-                if (canFix(stack)) stack.setDamageValue(0);
+                if (!this.canFix(stack)) continue;
+                if (!needsDiamonds(stack)) {
+                    stack.setDamageValue(0);
+                    continue;
+                }
+                // Like a player's anvil: each diamond restores a quarter of the item's durability.
+                ItemStack diamonds = this.guard.getDiamonds();
+                int quarter = Math.max(1, stack.getMaxDamage() / 4);
+                while (stack.isDamaged() && !diamonds.isEmpty()) {
+                    stack.setDamageValue(Math.max(0, stack.getDamageValue() - quarter));
+                    diamonds.shrink(1);
+                }
+                this.guard.setDiamonds(diamonds);
             }
             this.station = null;
         }

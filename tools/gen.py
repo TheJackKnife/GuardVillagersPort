@@ -172,7 +172,7 @@ def inventory_gui():
     # guard preview window
     d.rectangle([25, 7, 76, 80], fill=BLACK)
     d.rectangle([26, 8, 75, 79], fill=(44, 44, 44))
-    for (x, y) in [(8, 9), (8, 26), (8, 44), (8, 62), (77, 62), (77, 44), (95, 62)]:
+    for (x, y) in [(8, 9), (8, 26), (8, 44), (8, 62), (77, 62), (77, 44), (95, 62), (113, 62)]:
         slot(d, x, y)
     for row in range(3):
         for col in range(9):
@@ -186,6 +186,8 @@ def inventory_gui():
     d.rectangle([82, 64, 90, 72], outline=sw); d.line([82, 73, 86, 76], fill=sw); d.line([90, 73, 86, 76], fill=sw)
     # faint apple in the food slot
     d.ellipse([98, 66, 108, 75], outline=sw); d.line([103, 63, 103, 66], fill=sw)
+    # faint diamond in the diamond slot
+    d.polygon([(121, 64), (125, 68), (121, 75), (117, 68)], outline=sw)
     # faint armour silhouettes in the armour slots
     d.rectangle([12, 12, 19, 16], outline=sw)                       # helmet
     d.rectangle([11, 28, 20, 38], outline=sw)                       # chestplate

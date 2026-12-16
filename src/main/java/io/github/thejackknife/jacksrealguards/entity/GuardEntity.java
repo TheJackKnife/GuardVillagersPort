@@ -76,6 +76,8 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     private long rallyUntil;
     /** Food the guard eats to heal. Kept apart from the off-hand, which holds the shield. */
     private ItemStack food = ItemStack.EMPTY;
+    /** Diamonds the player gave the guard for repairing diamond and netherite gear. */
+    private ItemStack diamonds = ItemStack.EMPTY;
     private boolean needsStartingGear;
 
     public GuardEntity(EntityType<? extends GuardEntity> type, Level level) {
@@ -194,6 +196,14 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         this.food = stack.isEmpty() ? ItemStack.EMPTY : stack;
     }
 
+    public ItemStack getDiamonds() {
+        return this.diamonds;
+    }
+
+    public void setDiamonds(ItemStack stack) {
+        this.diamonds = stack.isEmpty() ? ItemStack.EMPTY : stack;
+    }
+
     public boolean isEating() {
         return this.eating;
     }
@@ -208,6 +218,10 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         if (!this.food.isEmpty()) {
             this.spawnAtLocation(level, this.food);
             this.food = ItemStack.EMPTY;
+        }
+        if (!this.diamonds.isEmpty()) {
+            this.spawnAtLocation(level, this.diamonds);
+            this.diamonds = ItemStack.EMPTY;
         }
     }
 
@@ -289,6 +303,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         super.addAdditionalSaveData(output);
         output.putInt("Type", this.getVariant());
         if (!this.food.isEmpty()) output.store("Food", ItemStack.CODEC, this.food);
+        if (!this.diamonds.isEmpty()) output.store("Diamonds", ItemStack.CODEC, this.diamonds);
     }
 
     @Override
@@ -296,6 +311,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         super.readAdditionalSaveData(input);
         this.setVariant(input.getIntOr("Type", GuardVariants.PLAINS));
         this.food = input.read("Food", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        this.diamonds = input.read("Diamonds", ItemStack.CODEC).orElse(ItemStack.EMPTY);
 
         // Guards saved by earlier versions keep their gear in an "Inventory" list; move it onto the guard.
         input.childrenList("Inventory").ifPresent(list -> {
