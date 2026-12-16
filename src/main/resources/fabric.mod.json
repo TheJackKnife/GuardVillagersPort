@@ -10,7 +10,6 @@
   "license": "MIT",
   "icon": "assets/guardvillagers/icon.png",
   "environment": "*",
-  "accessWidener": "jacksrealguards.accesswidener",
   "entrypoints": {
     "main": [
       "io.github.thejackknife.jacksrealguards.JacksRealGuards"
