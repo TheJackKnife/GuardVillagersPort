@@ -29,10 +29,8 @@ public final class JacksRealGuardsConfig {
     public static double followRangeModifier = 20.0;
     /** Health a guard gets back every 10 seconds. */
     public static float amountOfHealthRegenerated = 1.0F;
-    /** true: guards go after every hostile mob. false: only zombies, raiders and witches. */
-    public static boolean attackAllMobs = true;
-    /** Mobs guards never pick as targets. */
-    public static List<String> mobBlackList = new ArrayList<>(List.of("minecraft:creeper"));
+    /** Entity ids guards never pick as targets, e.g. minecraft:creeper. Empty: they fight everything hostile. */
+    public static List<String> ignoredMobs = new ArrayList<>();
     /** Chance that a villager placed with a new village turns up with a guard next to it. */
     public static float spawnChancePerVillager = 0.5F;
     /** How far (blocks) a guard or a hurt villager calls other guards and iron golems from. */
@@ -57,8 +55,7 @@ public final class JacksRealGuardsConfig {
         speedModifier = readDouble(in, "speedModifier", speedModifier);
         followRangeModifier = readDouble(in, "followRangeModifier", followRangeModifier);
         amountOfHealthRegenerated = (float) readDouble(in, "amountOfHealthRegenerated", amountOfHealthRegenerated);
-        attackAllMobs = readBoolean(in, "attackAllMobs", attackAllMobs);
-        mobBlackList = readList(in, "mobBlackList", mobBlackList);
+        ignoredMobs = readList(in, "ignoredMobs", ignoredMobs);
         spawnChancePerVillager = (float) readDouble(in, "spawnChancePerVillager", spawnChancePerVillager);
         helpRange = readDouble(in, "helpRange", helpRange);
         guardsOpenDoors = readBoolean(in, "guardsOpenDoors", guardsOpenDoors);
@@ -68,15 +65,14 @@ public final class JacksRealGuardsConfig {
         out.setProperty("speedModifier", Double.toString(speedModifier));
         out.setProperty("followRangeModifier", Double.toString(followRangeModifier));
         out.setProperty("amountOfHealthRegenerated", Float.toString(amountOfHealthRegenerated));
-        out.setProperty("attackAllMobs", Boolean.toString(attackAllMobs));
-        out.setProperty("mobBlackList", String.join(",", mobBlackList));
+        out.setProperty("ignoredMobs", String.join(",", ignoredMobs));
         out.setProperty("spawnChancePerVillager", Float.toString(spawnChancePerVillager));
         out.setProperty("helpRange", Double.toString(helpRange));
         out.setProperty("guardsOpenDoors", Boolean.toString(guardsOpenDoors));
         try {
             Files.createDirectories(file.getParent());
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                out.store(writer, "JacksRealGuards settings. mobBlackList is a comma-separated list of entity ids.");
+                out.store(writer, "JacksRealGuards settings. ignoredMobs is a comma-separated list of entity ids.");
             }
         } catch (IOException e) {
             LOGGER.warn("Could not write {}: {}", file, e.toString());

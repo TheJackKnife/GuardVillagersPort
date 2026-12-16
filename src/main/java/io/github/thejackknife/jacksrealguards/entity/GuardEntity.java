@@ -41,12 +41,9 @@ import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.entity.monster.Witch;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -58,7 +55,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * A village guard. Guards fight hostile mobs, go after anything that attacks a villager and call
+ * A village guard. Guards fight every mob that would attack a player, go after anything that attacks a villager and call
  * other guards and iron golems in to help. They carry a sword or a crossbow and wear leather
  * armour dyed in their biome's colours. Right-clicking one opens its gear screen.
  */
@@ -111,21 +108,22 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         // Whoever hurts a guard becomes its target, and nearby guards join in.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, GuardEntity.class, IronGolem.class, AbstractVillager.class).setAlertOthers());
         this.targetSelector.addGoal(2, new DefendVillagersGoal(this));
-        if (JacksRealGuardsConfig.attackAllMobs) {
-            this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
-                    (mob, level) -> mob instanceof Enemy && this.canAttack(mob)));
-        } else {
-            this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Zombie.class, true));
-            this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Raider.class, true));
-            this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Witch.class, true));
-        }
+        // Every mob that would attack a player: all hostile mobs, plus neutral ones (endermen,
+        // piglins, wolves, bees...) while they are after a player.
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
+                (mob, level) -> wouldAttackPlayers(mob) && this.canAttack(mob)));
+    }
+
+    private static boolean wouldAttackPlayers(LivingEntity mob) {
+        if (mob instanceof Enemy) return true;
+        return mob instanceof Mob neutral && neutral.getTarget() instanceof Player;
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
         if (GuardHelp.isVillageFriend(target)) return false;
         Identifier id = EntityType.getKey(target.getType());
-        return !JacksRealGuardsConfig.mobBlackList.contains(id.toString()) && super.canAttack(target);
+        return !JacksRealGuardsConfig.ignoredMobs.contains(id.toString()) && super.canAttack(target);
     }
 
     @Override
