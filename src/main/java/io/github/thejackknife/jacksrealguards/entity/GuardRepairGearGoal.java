@@ -114,7 +114,7 @@ public class GuardRepairGearGoal extends Goal {
         }
         this.guard.getNavigation().stop();
         if (++this.workTicks % 20 == 0) {
-            this.guard.swing(InteractionHand.MAIN_HAND);
+            this.guard.swingForAttack(InteractionHand.MAIN_HAND);
             this.guard.playSound(SoundEvents.ANVIL_USE, 0.4F, 0.9F + this.guard.getRandom().nextFloat() * 0.2F);
         }
         if (this.workTicks >= WORK_TICKS) {

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -73,7 +74,7 @@ public class GuardRingBellGoal extends Goal {
         this.ticks++;
         BlockPos pos = this.bell.pos();
         this.guard.getLookControl().setLookAt(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-        if (this.guard.blockPosition().closerToCenterThan(pos.getCenter(), 2.5)) {
+        if (this.guard.blockPosition().closerToCenterThan(Vec3.atCenterOf(pos), 2.5)) {
             this.ring(pos);
             this.bell = null;
         } else if (this.ticks % 20 == 0) {
@@ -95,7 +96,7 @@ public class GuardRingBellGoal extends Goal {
     private void ring(BlockPos pos) {
         BlockState state = this.guard.level().getBlockState(pos);
         if (state.getBlock() instanceof BellBlock bellBlock) {
-            this.guard.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            this.guard.swingForAttack(net.minecraft.world.InteractionHand.MAIN_HAND);
             bellBlock.attemptToRing(this.guard, this.guard.level(), pos, null);
         }
     }

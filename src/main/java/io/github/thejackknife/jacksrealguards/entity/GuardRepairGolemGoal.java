@@ -64,7 +64,7 @@ public class GuardRepairGolemGoal extends Goal {
         this.guard.getLookControl().setLookAt(this.golem);
         if (this.guard.distanceToSqr(this.golem) <= 9.0) {
             this.golem.heal(REPAIR_AMOUNT);
-            this.guard.swing(InteractionHand.MAIN_HAND);
+            this.guard.swingForAttack(InteractionHand.MAIN_HAND);
             this.golem.playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0F, 0.9F + this.guard.getRandom().nextFloat() * 0.2F);
             this.nextRepairTime = this.guard.level().getGameTime() + COOLDOWN_TICKS;
             this.golem = null;

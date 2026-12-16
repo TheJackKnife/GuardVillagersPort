@@ -5,7 +5,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.phys.Vec3;
@@ -72,8 +71,15 @@ public class GuardEatGoal extends Goal {
     private void fallBack() {
         LivingEntity enemy = this.guard.getTarget();
         if (enemy == null) return;
-        IronGolem golem = this.guard.level().getNearestEntity(IronGolem.class, TargetingConditions.forNonCombat(),
-                this.guard, this.guard.getX(), this.guard.getY(), this.guard.getZ(), this.guard.getBoundingBox().inflate(16.0, 6.0, 16.0));
+        IronGolem golem = null;
+        double best = Double.MAX_VALUE;
+        for (IronGolem candidate : this.guard.level().getEntitiesOfClass(IronGolem.class, this.guard.getBoundingBox().inflate(16.0, 6.0, 16.0), LivingEntity::isAlive)) {
+            double distance = this.guard.distanceToSqr(candidate);
+            if (distance < best) {
+                best = distance;
+                golem = candidate;
+            }
+        }
         Vec3 spot;
         if (golem != null) {
             Vec3 away = golem.position().subtract(enemy.position()).normalize().scale(3.0);

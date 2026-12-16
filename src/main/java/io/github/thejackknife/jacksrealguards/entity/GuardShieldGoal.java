@@ -3,6 +3,7 @@ package io.github.thejackknife.jacksrealguards.entity;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
@@ -24,7 +25,7 @@ public class GuardShieldGoal extends Goal {
     private boolean threatened() {
         LivingEntity target = this.guard.getTarget();
         if (target == null || !target.isAlive()) return false;
-        boolean shootsAtGuard = target.isUsingItem() && target.getTarget() == this.guard;
+        boolean shootsAtGuard = target.isUsingItem() && target instanceof Mob mob && mob.getTarget() == this.guard;
         return shootsAtGuard || this.guard.distanceTo(target) <= CLOSE;
     }
 
