@@ -128,7 +128,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         // Every mob that would attack a player, except ignoredMobs (creepers): all hostile mobs, plus
         // neutral ones (endermen, piglins, wolves, bees...) while they are after a player.
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
-                (mob, level) -> wouldAttackPlayers(mob) && this.canAttack(mob)));
+                (mob, level) -> wouldAttackPlayers(mob) && GuardHelp.withinHeight(this, mob) && this.canAttack(mob)));
     }
 
     private static boolean wouldAttackPlayers(LivingEntity mob) {

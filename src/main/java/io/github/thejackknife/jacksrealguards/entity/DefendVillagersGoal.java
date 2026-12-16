@@ -27,7 +27,7 @@ public class DefendVillagersGoal extends TargetGoal {
         double best = Double.MAX_VALUE;
         for (Mob mob : this.guard.level().getEntitiesOfClass(Mob.class, this.guard.getBoundingBox().inflate(RANGE, 6.0, RANGE))) {
             LivingEntity victim = mob.getTarget();
-            if (victim instanceof AbstractVillager && GuardHelp.canBeCalledOn(mob) && this.guard.canAttack(mob)) {
+            if (victim instanceof AbstractVillager && GuardHelp.canBeCalledOn(mob) && GuardHelp.withinHeight(this.guard, mob) && this.guard.canAttack(mob)) {
                 double distance = this.guard.distanceToSqr(mob);
                 if (distance < best) {
                     best = distance;

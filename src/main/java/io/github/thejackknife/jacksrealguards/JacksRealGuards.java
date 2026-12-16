@@ -114,6 +114,8 @@ public class JacksRealGuards implements ModInitializer {
     private static boolean onDamage(LivingEntity victim, DamageSource source, float amount) {
         Entity attacker = source.getEntity();
         if (attacker instanceof GuardEntity && GuardHelp.isVillageFriend(victim)) return false;
+        if (JacksRealGuardsConfig.protectInnocentPlayers && attacker instanceof GuardEntity guard
+                && victim instanceof Player && guard.getTarget() != victim) return false;
         if (JacksRealGuardsConfig.callForHelp && victim instanceof AbstractVillager && attacker instanceof LivingEntity enemy) {
             GuardHelp.callHelp(victim, enemy);
         }

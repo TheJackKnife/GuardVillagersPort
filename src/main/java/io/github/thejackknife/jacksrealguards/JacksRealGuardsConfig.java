@@ -63,6 +63,12 @@ public final class JacksRealGuardsConfig {
     public static boolean spawnInVillages = true;
     /** Right-clicking a guard opens its gear screen. */
     public static boolean gearScreen = true;
+    /** Guards ignore targets more than 8 blocks above or below them (except whoever hurts them). */
+    public static boolean targetHeightLimit = true;
+    /** Guards never hurt a player who isn't the one they're fighting, and hold fire if one is in the way. */
+    public static boolean protectInnocentPlayers = true;
+    /** Tamed wolves never attack guards. */
+    public static boolean wolvesIgnoreGuards = true;
     /** Night watch: how far from the bell (blocks) beds and job blocks count as part of the village. */
     public static int villageRadius = 40;
     /** Night watch: a bed or job block with nothing else within this many blocks is ignored. */
@@ -103,6 +109,9 @@ public final class JacksRealGuardsConfig {
         convertVillagers = readBoolean(in, "convertVillagers", convertVillagers);
         spawnInVillages = readBoolean(in, "spawnInVillages", spawnInVillages);
         gearScreen = readBoolean(in, "gearScreen", gearScreen);
+        targetHeightLimit = readBoolean(in, "targetHeightLimit", targetHeightLimit);
+        protectInnocentPlayers = readBoolean(in, "protectInnocentPlayers", protectInnocentPlayers);
+        wolvesIgnoreGuards = readBoolean(in, "wolvesIgnoreGuards", wolvesIgnoreGuards);
         villageRadius = (int) readDouble(in, "villageRadius", villageRadius);
         villageOutlierGap = (int) readDouble(in, "villageOutlierGap", villageOutlierGap);
 
@@ -128,6 +137,9 @@ public final class JacksRealGuardsConfig {
         out.setProperty("convertVillagers", Boolean.toString(convertVillagers));
         out.setProperty("spawnInVillages", Boolean.toString(spawnInVillages));
         out.setProperty("gearScreen", Boolean.toString(gearScreen));
+        out.setProperty("targetHeightLimit", Boolean.toString(targetHeightLimit));
+        out.setProperty("protectInnocentPlayers", Boolean.toString(protectInnocentPlayers));
+        out.setProperty("wolvesIgnoreGuards", Boolean.toString(wolvesIgnoreGuards));
         out.setProperty("villageRadius", Integer.toString(villageRadius));
         out.setProperty("villageOutlierGap", Integer.toString(villageOutlierGap));
         try {

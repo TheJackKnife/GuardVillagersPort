@@ -1,7 +1,9 @@
 package io.github.thejackknife.jacksrealguards.entity;
 
 import net.minecraft.world.InteractionHand;
+import io.github.thejackknife.jacksrealguards.JacksRealGuardsConfig;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -11,7 +13,7 @@ import java.util.EnumSet;
 
 /**
  * Crossbow fighting: walk into range, load, aim, fire, repeat. The guard holds fire while a
- * villager, guard or golem stands in the line of fire.
+ * villager, guard, golem or (with protectInnocentPlayers) a bystander player stands in the line of fire.
  */
 public class GuardCrossbowGoal extends Goal {
     private enum Step { LOAD, LOADING, AIM, FIRE }
@@ -125,7 +127,8 @@ public class GuardCrossbowGoal extends Goal {
         double lengthSqr = line.lengthSqr();
         if (lengthSqr < 1.0E-4) return false;
         for (LivingEntity other : this.guard.level().getEntitiesOfClass(LivingEntity.class, this.guard.getBoundingBox().minmax(target.getBoundingBox()).inflate(1.0))) {
-            if (other == this.guard || other == target || !GuardHelp.isVillageFriend(other)) continue;
+            boolean bystander = JacksRealGuardsConfig.protectInnocentPlayers && other instanceof Player;
+            if (other == this.guard || other == target || !(GuardHelp.isVillageFriend(other) || bystander)) continue;
             Vec3 point = other.getBoundingBox().getCenter();
             double along = point.subtract(from).dot(line) / lengthSqr;
             if (along <= 0.0 || along >= 1.0) continue;

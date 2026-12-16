@@ -16,6 +16,11 @@ public final class GuardHelp {
     private GuardHelp() {
     }
 
+    /** With targetHeightLimit on, a target more than 8 blocks above or below is out of reach. */
+    public static boolean withinHeight(Entity guard, Entity target) {
+        return !JacksRealGuardsConfig.targetHeightLimit || Math.abs(target.getY() - guard.getY()) <= 8.0;
+    }
+
     /** Villagers, guards and iron golems. Guards never fight these and never hurt them. */
     public static boolean isVillageFriend(Entity entity) {
         return entity instanceof AbstractVillager || entity instanceof GuardEntity || entity instanceof IronGolem;
@@ -46,7 +51,7 @@ public final class GuardHelp {
     }
 
     private static boolean canHelp(Mob helper, LivingEntity enemy) {
-        if (helper instanceof GuardEntity) return true;
+        if (helper instanceof GuardEntity) return withinHeight(helper, enemy);
         // Golems a player built never turn on players, the same as in vanilla.
         return helper instanceof IronGolem golem && !(golem.isPlayerCreated() && enemy instanceof Player);
     }
