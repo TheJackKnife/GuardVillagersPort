@@ -9,8 +9,6 @@ def pick(weights):
         ({"type": "minecraft:empty", "weight": wt} if n is None else {"type": "minecraft:item", "name": n, "weight": wt})
         for n, wt in weights]}]}
 lt = "data/guardvillagers/loot_table/entities/"
-w(lt + "guard_main_hand.json", pick([("minecraft:iron_sword", 1), ("minecraft:crossbow", 1)]))
-w(lt + "guard_off_hand.json", pick([(None, 3), ("minecraft:shield", 2)]))
 w(lt + "guard_entity.json", {"type": "minecraft:entity", "pools": []})
 w("assets/guardvillagers/sounds.json", {
     "entity.guard.ambient": {"subtitle": "subtitles.entity.guard.ambient", "sounds": [{"name": "mob/villager/idle1", "pitch": 0.9}, {"name": "mob/villager/idle2", "pitch": 0.9}, {"name": "mob/villager/idle3", "pitch": 0.9}]},
