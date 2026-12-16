@@ -52,6 +52,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -86,6 +87,8 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         if (JacksRealGuardsConfig.guardsOpenDoors && this.getNavigation() instanceof GroundPathNavigation ground) {
             ground.setCanOpenDoors(true);
         }
+        // Guards can't open trapdoors and get stuck on them, so route around them.
+        this.setPathfindingMalus(PathType.TRAPDOOR, -1.0F);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             // Above 1 means the item always drops, undamaged.
             this.setDropChance(slot, 2.0F);
