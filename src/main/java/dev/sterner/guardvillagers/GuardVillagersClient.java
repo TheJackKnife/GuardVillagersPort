@@ -4,10 +4,13 @@ import dev.sterner.guardvillagers.client.model.GuardArmorModel;
 import dev.sterner.guardvillagers.client.model.GuardSteveModel;
 import dev.sterner.guardvillagers.client.model.GuardVillagerModel;
 import dev.sterner.guardvillagers.client.renderer.GuardRenderer;
+import dev.sterner.guardvillagers.client.screen.GuardUpgradeScreen;
 import dev.sterner.guardvillagers.client.screen.GuardVillagerScreen;
+import dev.sterner.guardvillagers.common.entity.GuardEntity;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
@@ -27,6 +30,7 @@ public class GuardVillagersClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MenuScreens.register(GUARD_SCREEN_HANDLER, GuardVillagerScreen::new);
+        GuardEntity.OPEN_UPGRADE_SCREEN = guard -> Minecraft.getInstance().setScreen(new GuardUpgradeScreen(guard));
 
         ModelLayerRegistry.registerModelLayer(GUARD, GuardVillagerModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(GUARD_HEAD, GuardVillagerModel::createHeadLayer);
