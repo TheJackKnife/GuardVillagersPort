@@ -22,6 +22,7 @@ public class GuardCrossbowGoal extends Goal {
     private Step step = Step.LOAD;
     private int seeTicks;
     private int aimTicks;
+    private int repathTicks;
 
     public GuardCrossbowGoal(GuardEntity guard, double speed, double range) {
         this.guard = guard;
@@ -52,6 +53,7 @@ public class GuardCrossbowGoal extends Goal {
         ItemStack crossbow = this.guard.getItemInHand(this.crossbowHand());
         this.step = CrossbowItem.isCharged(crossbow) ? Step.AIM : Step.LOAD;
         this.aimTicks = 10;
+        this.repathTicks = 0;
     }
 
     @Override
@@ -73,7 +75,9 @@ public class GuardCrossbowGoal extends Goal {
         boolean inRange = this.guard.distanceToSqr(target) <= this.rangeSqr && this.seeTicks >= 5;
         if (inRange) {
             this.guard.getNavigation().stop();
-        } else {
+        } else if (--this.repathTicks <= 0 || this.guard.getNavigation().isDone()) {
+            // Finding a path is the costly part, so only redo it twice a second.
+            this.repathTicks = 10;
             this.guard.getNavigation().moveTo(target, this.step == Step.LOADING ? this.speed * 0.5 : this.speed);
         }
         this.guard.getLookControl().setLookAt(target, 30.0F, 30.0F);

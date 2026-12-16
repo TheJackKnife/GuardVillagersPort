@@ -51,6 +51,7 @@ public class GuardRingBellGoal extends Goal {
         GlobalPos pos = GlobalPos.of(level.dimension(), found.get());
         long now = level.getGameTime();
         if (BUSY_UNTIL.getOrDefault(pos, 0L) > now) return false;
+        if (BUSY_UNTIL.size() > 64) BUSY_UNTIL.values().removeIf(until -> until <= now);
         BUSY_UNTIL.put(pos, now + COOLDOWN_TICKS);
         this.bell = pos;
         return true;

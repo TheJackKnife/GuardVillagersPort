@@ -69,6 +69,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
 
     private boolean gearScreenOpen;
     private boolean eating;
+    private int nextCallForHelpTick;
     /** Food the guard eats to heal. Kept apart from the off-hand, which holds the shield. */
     private ItemStack food = ItemStack.EMPTY;
     private boolean needsStartingGear;
@@ -138,8 +139,9 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         if (target != null && GuardHelp.isVillageFriend(target)) return;
         LivingEntity before = this.getTarget();
         super.setTarget(target);
-        if (target != null && target != before) {
-            // Call out: guards and iron golems nearby come and help.
+        if (target != null && target != before && this.tickCount >= this.nextCallForHelpTick) {
+            // Call out: guards and iron golems nearby come and help. At most once every 2 seconds.
+            this.nextCallForHelpTick = this.tickCount + 40;
             GuardHelp.callHelp(this, target);
         }
     }
