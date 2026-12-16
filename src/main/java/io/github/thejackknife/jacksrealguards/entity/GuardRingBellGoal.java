@@ -31,6 +31,8 @@ public class GuardRingBellGoal extends Goal {
     private final GuardEntity guard;
     private GlobalPos bell;
     private int ticks;
+    /** The bell search is a block lookup, so each guard does it at most once a second. */
+    private long nextSearchTime;
 
     public GuardRingBellGoal(GuardEntity guard) {
         this.guard = guard;
@@ -41,6 +43,8 @@ public class GuardRingBellGoal extends Goal {
     public boolean canUse() {
         LivingEntity target = this.guard.getTarget();
         if (!(target instanceof Enemy) || !(this.guard.level() instanceof ServerLevel level)) return false;
+        if (level.getGameTime() < this.nextSearchTime) return false;
+        this.nextSearchTime = level.getGameTime() + 20;
         Optional<BlockPos> found = level.getPoiManager().findClosest(
                 type -> type.is(PoiTypes.MEETING), this.guard.blockPosition(), BELL_RANGE, PoiManager.Occupancy.ANY);
         if (found.isEmpty()) return false;
