@@ -230,12 +230,12 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     // gear gets repaired at an anvil.
 
     @Override
-    protected void hurtArmor(DamageSource source, float damage) {
+    public void hurtArmor(DamageSource source, float damage) {
         this.doHurtEquipment(source, damage, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
     }
 
     @Override
-    protected void hurtHelmet(DamageSource source, float damage) {
+    public void hurtHelmet(DamageSource source, float damage) {
         this.doHurtEquipment(source, damage, EquipmentSlot.HEAD);
     }
 
