@@ -29,8 +29,8 @@ public final class JacksRealGuardsConfig {
     public static double followRangeModifier = 20.0;
     /** Health a guard gets back every 10 seconds. */
     public static float amountOfHealthRegenerated = 1.0F;
-    /** Entity ids guards never pick as targets, e.g. minecraft:creeper. Empty: they fight everything hostile. */
-    public static List<String> ignoredMobs = new ArrayList<>();
+    /** Entity ids guards never pick as targets. Creepers by default, so guards don't blow up villages. */
+    public static List<String> ignoredMobs = new ArrayList<>(List.of("minecraft:creeper"));
     /** Chance that a villager placed with a new village turns up with a guard next to it. */
     public static float spawnChancePerVillager = 0.5F;
     /** How far (blocks) a guard or a hurt villager calls other guards and iron golems from. */

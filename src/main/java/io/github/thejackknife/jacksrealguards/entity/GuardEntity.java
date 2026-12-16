@@ -55,7 +55,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * A village guard. Guards fight every mob that would attack a player, go after anything that attacks a villager and call
+ * A village guard. Guards fight every mob that would attack a player (creepers aside), go after anything that attacks a villager and call
  * other guards and iron golems in to help. They carry a sword or a crossbow and wear leather
  * armour dyed in their biome's colours. Right-clicking one opens its gear screen.
  */
@@ -108,8 +108,8 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         // Whoever hurts a guard becomes its target, and nearby guards join in.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, GuardEntity.class, IronGolem.class, AbstractVillager.class).setAlertOthers());
         this.targetSelector.addGoal(2, new DefendVillagersGoal(this));
-        // Every mob that would attack a player: all hostile mobs, plus neutral ones (endermen,
-        // piglins, wolves, bees...) while they are after a player.
+        // Every mob that would attack a player, except ignoredMobs (creepers): all hostile mobs, plus
+        // neutral ones (endermen, piglins, wolves, bees...) while they are after a player.
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
                 (mob, level) -> wouldAttackPlayers(mob) && this.canAttack(mob)));
     }
