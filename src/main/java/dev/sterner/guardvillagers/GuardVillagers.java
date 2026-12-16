@@ -4,6 +4,7 @@ import dev.sterner.guardvillagers.common.entity.GuardEntity;
 import dev.sterner.guardvillagers.common.network.GuardData;
 import dev.sterner.guardvillagers.common.network.GuardFollowPacket;
 import dev.sterner.guardvillagers.common.network.GuardPatrolPacket;
+import dev.sterner.guardvillagers.common.network.GuardUpgradePacket;
 import dev.sterner.guardvillagers.common.screenhandler.GuardVillagerScreenHandler;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -88,12 +89,14 @@ public class GuardVillagers implements ModInitializer {
 
         PayloadTypeRegistry.serverboundPlay().register(GuardFollowPacket.ID, GuardFollowPacket.PACKET_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(GuardPatrolPacket.ID, GuardPatrolPacket.PACKET_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(GuardUpgradePacket.ID, GuardUpgradePacket.PACKET_CODEC);
 
         PayloadTypeRegistry.clientboundPlay().register(GuardFollowPacket.ID, GuardFollowPacket.PACKET_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GuardPatrolPacket.ID, GuardPatrolPacket.PACKET_CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(GuardFollowPacket.ID, GuardFollowPacket::handle);
         ServerPlayNetworking.registerGlobalReceiver(GuardPatrolPacket.ID, GuardPatrolPacket::handle);
+        ServerPlayNetworking.registerGlobalReceiver(GuardUpgradePacket.ID, GuardUpgradePacket::handle);
 
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("spawn_eggs"))).register(entries -> entries.accept(GUARD_SPAWN_EGG));
 
