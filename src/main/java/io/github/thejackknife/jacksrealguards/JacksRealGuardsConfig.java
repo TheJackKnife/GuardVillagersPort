@@ -36,6 +36,10 @@ public final class JacksRealGuardsConfig {
     /** How far (blocks) a guard or a hurt villager calls other guards and iron golems from. */
     public static double helpRange = 16.0;
     public static boolean guardsOpenDoors = true;
+    /** Night watch: how far from the bell (blocks) beds and job blocks count as part of the village. */
+    public static int villageRadius = 40;
+    /** Night watch: a bed or job block with nothing else within this many blocks is ignored. */
+    public static int villageOutlierGap = 16;
 
     private JacksRealGuardsConfig() {
     }
@@ -59,6 +63,8 @@ public final class JacksRealGuardsConfig {
         spawnChancePerVillager = (float) readDouble(in, "spawnChancePerVillager", spawnChancePerVillager);
         helpRange = readDouble(in, "helpRange", helpRange);
         guardsOpenDoors = readBoolean(in, "guardsOpenDoors", guardsOpenDoors);
+        villageRadius = (int) readDouble(in, "villageRadius", villageRadius);
+        villageOutlierGap = (int) readDouble(in, "villageOutlierGap", villageOutlierGap);
 
         Properties out = new Properties();
         out.setProperty("healthModifier", Double.toString(healthModifier));
@@ -69,6 +75,8 @@ public final class JacksRealGuardsConfig {
         out.setProperty("spawnChancePerVillager", Float.toString(spawnChancePerVillager));
         out.setProperty("helpRange", Double.toString(helpRange));
         out.setProperty("guardsOpenDoors", Boolean.toString(guardsOpenDoors));
+        out.setProperty("villageRadius", Integer.toString(villageRadius));
+        out.setProperty("villageOutlierGap", Integer.toString(villageOutlierGap));
         try {
             Files.createDirectories(file.getParent());
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
