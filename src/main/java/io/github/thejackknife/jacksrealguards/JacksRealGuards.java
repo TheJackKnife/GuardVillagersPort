@@ -8,9 +8,11 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -40,6 +42,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
 public class JacksRealGuards implements ModInitializer {
@@ -84,6 +89,7 @@ public class JacksRealGuards implements ModInitializer {
         ServerEntityEvents.ENTITY_LOAD.register(JacksRealGuards::maybeSpawnVillageGuard);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(JacksRealGuards::onDamage);
         UseEntityCallback.EVENT.register(JacksRealGuards::onUseEntity);
+        UseBlockCallback.EVENT.register(JacksRealGuards::onUseBlock);
     }
 
     /** New villages: each villager placed with the village may bring a guard along. */
@@ -111,6 +117,18 @@ public class JacksRealGuards implements ModInitializer {
             GuardHelp.callHelp(victim, enemy);
         }
         return true;
+    }
+
+    /** A player ringing a bell calls the guards within 48 blocks to it for 30 seconds. */
+    private static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide() || player.isSpectator()) return InteractionResult.PASS;
+        BlockPos pos = hit.getBlockPos();
+        if (!(level.getBlockState(pos).getBlock() instanceof BellBlock)) return InteractionResult.PASS;
+        long until = level.getGameTime() + 600;
+        for (GuardEntity guard : level.getEntitiesOfClass(GuardEntity.class, new AABB(pos).inflate(48.0, 16.0, 48.0))) {
+            guard.rallyTo(pos, until);
+        }
+        return InteractionResult.PASS;
     }
 
     /** Sneak and right-click an unemployed or nitwit villager with a sword or crossbow to make it a guard. */

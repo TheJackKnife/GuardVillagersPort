@@ -5,6 +5,7 @@ import io.github.thejackknife.jacksrealguards.JacksRealGuardsConfig;
 import io.github.thejackknife.jacksrealguards.menu.GuardMenu;
 import io.github.thejackknife.jacksrealguards.menu.GuardMenuData;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -70,6 +71,9 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     private boolean gearScreenOpen;
     private boolean eating;
     private int nextCallForHelpTick;
+    /** Bell a player rang, and the game time the guard stops waiting at it. Not saved. */
+    private BlockPos rallyPoint;
+    private long rallyUntil;
     /** Food the guard eats to heal. Kept apart from the off-hand, which holds the shield. */
     private ItemStack food = ItemStack.EMPTY;
     private boolean needsStartingGear;
@@ -105,6 +109,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         this.goalSelector.addGoal(1, new GuardCrossbowGoal(this, 0.9, 12.0));
         this.goalSelector.addGoal(1, new GuardMeleeGoal(this, 0.9));
         if (JacksRealGuardsConfig.guardsOpenDoors) this.goalSelector.addGoal(2, new OpenDoorGoal(this, true));
+        this.goalSelector.addGoal(2, new GuardRallyGoal(this));
         this.goalSelector.addGoal(2, new GuardRepairGolemGoal(this));
         this.goalSelector.addGoal(3, new MoveBackToVillageGoal(this, 0.6, false));
         this.goalSelector.addGoal(4, new GolemRandomStrollInVillageGoal(this, 0.6));
@@ -167,6 +172,16 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     @Override
     public boolean canBeLeashed() {
         return false;
+    }
+
+    public void rallyTo(BlockPos bell, long untilGameTime) {
+        this.rallyPoint = bell.immutable();
+        this.rallyUntil = untilGameTime;
+    }
+
+    public BlockPos getRallyPoint() {
+        if (this.rallyPoint != null && this.level().getGameTime() >= this.rallyUntil) this.rallyPoint = null;
+        return this.rallyPoint;
     }
 
     public ItemStack getFood() {
