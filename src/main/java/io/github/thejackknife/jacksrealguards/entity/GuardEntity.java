@@ -111,6 +111,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         if (JacksRealGuardsConfig.guardsOpenDoors) this.goalSelector.addGoal(2, new OpenDoorGoal(this, true));
         if (JacksRealGuardsConfig.answerPlayerBell) this.goalSelector.addGoal(2, new GuardRallyGoal(this));
         if (JacksRealGuardsConfig.repairGolems) this.goalSelector.addGoal(2, new GuardRepairGolemGoal(this));
+        if (JacksRealGuardsConfig.repairOwnGear) this.goalSelector.addGoal(2, new GuardRepairGearGoal(this));
         if (JacksRealGuardsConfig.nightWatch) this.goalSelector.addGoal(3, new GuardNightWatchGoal(this));
         this.goalSelector.addGoal(3, new MoveBackToVillageGoal(this, 0.6, false));
         this.goalSelector.addGoal(4, new GolemRandomStrollInVillageGoal(this, 0.6));

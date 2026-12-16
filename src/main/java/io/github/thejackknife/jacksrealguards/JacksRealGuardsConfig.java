@@ -49,6 +49,8 @@ public final class JacksRealGuardsConfig {
     public static boolean answerPlayerBell = true;
     /** Guards repair damaged iron golems for free. */
     public static boolean repairGolems = true;
+    /** Guards with worn gear fix it for free at an anvil or a smith's workstation. */
+    public static boolean repairOwnGear = true;
     /** At night, half the guards stand watch at the village edge. */
     public static boolean nightWatch = true;
     /** Guards call nearby guards and iron golems to help; a hurt villager does too. */
@@ -94,6 +96,7 @@ public final class JacksRealGuardsConfig {
         ringBell = readBoolean(in, "ringBell", ringBell);
         answerPlayerBell = readBoolean(in, "answerPlayerBell", answerPlayerBell);
         repairGolems = readBoolean(in, "repairGolems", repairGolems);
+        repairOwnGear = readBoolean(in, "repairOwnGear", repairOwnGear);
         nightWatch = readBoolean(in, "nightWatch", nightWatch);
         callForHelp = readBoolean(in, "callForHelp", callForHelp);
         defendVillagers = readBoolean(in, "defendVillagers", defendVillagers);
@@ -118,6 +121,7 @@ public final class JacksRealGuardsConfig {
         out.setProperty("ringBell", Boolean.toString(ringBell));
         out.setProperty("answerPlayerBell", Boolean.toString(answerPlayerBell));
         out.setProperty("repairGolems", Boolean.toString(repairGolems));
+        out.setProperty("repairOwnGear", Boolean.toString(repairOwnGear));
         out.setProperty("nightWatch", Boolean.toString(nightWatch));
         out.setProperty("callForHelp", Boolean.toString(callForHelp));
         out.setProperty("defendVillagers", Boolean.toString(defendVillagers));
