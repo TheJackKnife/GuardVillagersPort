@@ -43,14 +43,10 @@ public class GuardVillagersConfig {
     // Twice a villager's 20 health (Jack, 2026-12-08).
     public static double healthModifier = 40D;
     public static double speedModifier = 0.5D;
-    // Emerald upgrade shop (sneak + right-click a guard while holding an emerald).
-    public static boolean upgradeShopEnabled = true;
-    public static int armorUpgradeCostChainmail = 8;
-    public static int armorUpgradeCostIron = 16;
-    public static int armorUpgradeCostDiamond = 32;
-    public static int weaponUpgradeCostTier1 = 12;
-    public static int weaponUpgradeCostTier2 = 24;
     public static double followRangeModifier = 20D;
+    // Any player can open a guard's gear screen (right-click) and swap its armour and weapons.
+    // Set to true for the original rule: Hero of the Village, enough reputation, or the guard's owner.
+    public static boolean guardInventoryNeedsHeroOrReputation = false;
     public static boolean giveGuardStuffHotv = false;
     public static boolean setGuardPatrolHotv = false;
     public static float chanceToDropEquipment = 100F;

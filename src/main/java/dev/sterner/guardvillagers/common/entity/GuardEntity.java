@@ -119,8 +119,6 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     public long lastGossipTime;
     public long lastGossipDecayTime;
     public SimpleContainer guardInventory = new SimpleContainer(6);
-    /** Set by the client initialiser; opens the emerald upgrade screen for a guard. */
-    public static java.util.function.Consumer<GuardEntity> OPEN_UPGRADE_SCREEN = guard -> {};
     public int kickTicks;
     public int shieldCoolDown;
     public int kickCoolDown;
@@ -903,17 +901,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        // Emerald upgrade shop: sneak + right-click while holding an emerald. Anyone can use it,
-        // as long as the guard isn't fighting them. The screen opens on the client; upgrades are
-        // checked and paid for on the server (GuardUpgradePacket).
-        if (GuardVillagersConfig.upgradeShopEnabled && player.isSecondaryUseActive()
-                && player.getItemInHand(hand).is(Items.EMERALD) && this.getTarget() != player) {
-            if (this.level().isClientSide()) {
-                OPEN_UPGRADE_SCREEN.accept(this);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        boolean configValues = player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.giveGuardStuffHotv || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.setGuardPatrolHotv || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.giveGuardStuffHotv && GuardVillagersConfig.setGuardPatrolHotv || this.getPlayerEntityReputation(player) >= GuardVillagersConfig.reputationRequirement || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && !GuardVillagersConfig.giveGuardStuffHotv && !GuardVillagersConfig.setGuardPatrolHotv || this.getOwnerId() != null && this.getOwnerId().equals(player.getUUID());
+        boolean configValues = !GuardVillagersConfig.guardInventoryNeedsHeroOrReputation || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.giveGuardStuffHotv || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.setGuardPatrolHotv || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.giveGuardStuffHotv && GuardVillagersConfig.setGuardPatrolHotv || this.getPlayerEntityReputation(player) >= GuardVillagersConfig.reputationRequirement || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && !GuardVillagersConfig.giveGuardStuffHotv && !GuardVillagersConfig.setGuardPatrolHotv || this.getOwnerId() != null && this.getOwnerId().equals(player.getUUID());
         boolean inventoryRequirements = !player.isSecondaryUseActive();
         if (inventoryRequirements) {
             if (this.getTarget() != player && this.canSimulateMovement() && configValues) {
@@ -998,6 +986,9 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
             player.closeContainer();
         }
         this.interacting = true;
+        // Stand still while the gear screen is open (isImmobile() also pauses the AI until it closes).
+        this.getNavigation().stop();
+        this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
         if (!this.level().isClientSide()) {
             player.openMenu(new GuardScreenHandlerFactory());
         }

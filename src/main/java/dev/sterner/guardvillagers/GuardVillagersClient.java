@@ -4,13 +4,10 @@ import dev.sterner.guardvillagers.client.model.GuardArmorModel;
 import dev.sterner.guardvillagers.client.model.GuardSteveModel;
 import dev.sterner.guardvillagers.client.model.GuardVillagerModel;
 import dev.sterner.guardvillagers.client.renderer.GuardRenderer;
-import dev.sterner.guardvillagers.client.screen.GuardUpgradeScreen;
 import dev.sterner.guardvillagers.client.screen.GuardVillagerScreen;
-import dev.sterner.guardvillagers.common.entity.GuardEntity;
 import dev.sterner.guardvillagers.common.screenhandler.GuardVillagerScreenHandler;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -37,7 +34,6 @@ public class GuardVillagersClient implements ClientModInitializer {
         // unfrozen until the client has finished initialising mods, so registering here is fine.
         MenuScreens.ScreenConstructor<GuardVillagerScreenHandler, GuardVillagerScreen> guardScreen = GuardVillagerScreen::new;
         Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(GUARD_SCREEN_HANDLER), guardScreen);
-        GuardEntity.OPEN_UPGRADE_SCREEN = guard -> Minecraft.getInstance().gui.setScreen(new GuardUpgradeScreen(guard));
 
         ModelLayerRegistry.registerModelLayer(GUARD, GuardVillagerModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(GUARD_HEAD, GuardVillagerModel::createHeadLayer);
