@@ -37,7 +37,7 @@ public class GuardVillagersClient implements ClientModInitializer {
         // unfrozen until the client has finished initialising mods, so registering here is fine.
         MenuScreens.ScreenConstructor<GuardVillagerScreenHandler, GuardVillagerScreen> guardScreen = GuardVillagerScreen::new;
         Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(GUARD_SCREEN_HANDLER), guardScreen);
-        GuardEntity.OPEN_UPGRADE_SCREEN = guard -> Minecraft.getInstance().setScreen(new GuardUpgradeScreen(guard));
+        GuardEntity.OPEN_UPGRADE_SCREEN = guard -> Minecraft.getInstance().gui.setScreen(new GuardUpgradeScreen(guard));
 
         ModelLayerRegistry.registerModelLayer(GUARD, GuardVillagerModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(GUARD_HEAD, GuardVillagerModel::createHeadLayer);
