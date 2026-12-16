@@ -225,6 +225,30 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
         }
     }
 
+    // ---- Wear ----
+    // Vanilla only wears down a player's armour and shield, so guards do it themselves; their
+    // gear gets repaired at an anvil.
+
+    @Override
+    protected void hurtArmor(DamageSource source, float damage) {
+        this.doHurtEquipment(source, damage, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+    }
+
+    @Override
+    protected void hurtHelmet(DamageSource source, float damage) {
+        this.doHurtEquipment(source, damage, EquipmentSlot.HEAD);
+    }
+
+    /** Same rule as a player's shield: a block of 3 or more damage costs 1 + that much durability. */
+    @Override
+    protected void blockUsingItem(ServerLevel level, LivingEntity attacker, DamageSource source, float damage, boolean noKnockback) {
+        super.blockUsingItem(level, attacker, source, damage, noKnockback);
+        if (damage >= 3.0F && this.isUsingItem()) {
+            InteractionHand hand = this.getUsedItemHand();
+            this.getItemInHand(hand).hurtAndBreak(1 + (int) Math.floor(damage), this, hand.asEquipmentSlot());
+        }
+    }
+
     // ---- Weapons ----
 
     public boolean isHoldingCrossbow() {

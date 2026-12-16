@@ -32,7 +32,7 @@ public class GuardNightWatchGoal extends Goal {
     }
 
     private static boolean isNight(ServerLevel level) {
-        long time = level.getDayTime() % 24000L;
+        long time = level.getOverworldClockTime() % 24000L;
         return time >= 13000L && time < 23000L;
     }
 
@@ -40,7 +40,7 @@ public class GuardNightWatchGoal extends Goal {
     public boolean canUse() {
         if (!this.isWatcher() || this.guard.getTarget() != null || this.guard.getRallyPoint() != null) return false;
         if (!(this.guard.level() instanceof ServerLevel level) || !isNight(level)) return false;
-        long day = level.getDayTime() / 24000L;
+        long day = level.getOverworldClockTime() / 24000L;
         if (day != this.postDay) {
             // Pick a post once per night; the posts themselves are shared and cached per village.
             this.postDay = day;

@@ -33,7 +33,7 @@ public final class VillageWatchPosts {
     }
 
     public static List<BlockPos> forBell(ServerLevel level, BlockPos bell) {
-        long day = level.getDayTime() / 24000L;
+        long day = level.getOverworldClockTime() / 24000L;
         GlobalPos key = GlobalPos.of(level.dimension(), bell);
         Cached cached = CACHE.get(key);
         if (cached != null && cached.day() == day) return cached.posts();
