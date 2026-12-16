@@ -32,7 +32,7 @@ public record GuardUpgradePacket(int guardId, int kind) implements CustomPacketP
         if (kind != GuardUpgrades.ARMOR && kind != GuardUpgrades.WEAPON) return;
         if (player.distanceToSqr(guard) > 64.0D || guard.getTarget() == player) return;
         int before = GuardUpgrades.tier(guard, kind);
-        player.displayClientMessage(GuardUpgrades.tryUpgrade(guard, player, kind), true);
+        player.sendOverlayMessage(GuardUpgrades.tryUpgrade(guard, player, kind));
         if (GuardUpgrades.tier(guard, kind) > before) {
             guard.playSound(SoundEvents.VILLAGER_YES, 1, 1);
         }

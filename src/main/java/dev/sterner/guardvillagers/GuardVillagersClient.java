@@ -30,7 +30,7 @@ public class GuardVillagersClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MenuScreens.register(GUARD_SCREEN_HANDLER, GuardVillagerScreen::new);
-        GuardEntity.OPEN_UPGRADE_SCREEN = guard -> Minecraft.getInstance().setScreen(new GuardUpgradeScreen(guard));
+        GuardEntity.OPEN_UPGRADE_SCREEN = guard -> Minecraft.getInstance().gui.setScreen(new GuardUpgradeScreen(guard));
 
         ModelLayerRegistry.registerModelLayer(GUARD, GuardVillagerModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(GUARD_HEAD, GuardVillagerModel::createHeadLayer);
