@@ -3,7 +3,8 @@
   "package": "io.github.thejackknife.jacksrealguards.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "VillagerStructureSpawnMixin"
+    "VillagerStructureSpawnMixin",
+    "WolvesIgnoreGuardsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
