@@ -88,7 +88,8 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
             ground.setCanOpenDoors(true);
         }
         // Guards can't open trapdoors and get stuck on them, so route around them.
-        this.setPathfindingMalus(PathType.TRAPDOOR, -1.0F);
+        // 26.4 renamed PathType.TRAPDOOR to DROP_DOWN (block tag pathfinding/drop_down: trapdoors, lily pad, big dripleaf).
+        this.setPathfindingMalus(PathType.DROP_DOWN, -1.0F);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             // Above 1 means the item always drops, undamaged.
             this.setDropChance(slot, 2.0F);

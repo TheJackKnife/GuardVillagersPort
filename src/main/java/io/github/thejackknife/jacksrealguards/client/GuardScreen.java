@@ -4,9 +4,9 @@ import io.github.thejackknife.jacksrealguards.JacksRealGuards;
 import io.github.thejackknife.jacksrealguards.entity.GuardEntity;
 import io.github.thejackknife.jacksrealguards.menu.GuardMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -23,37 +23,28 @@ public class GuardScreen extends AbstractContainerScreen<GuardMenu> {
     private static final Identifier ARMOUR_HALF = Identifier.withDefaultNamespace("hud/armor_half");
     private static final int STATS_X = 80;
 
-    private int mouseX;
-    private int mouseY;
-
     public GuardScreen(GuardMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.titleLabelX = STATS_X;
     }
 
+    // 26.4: the extract methods take only the graphics extractor, which carries the mouse position itself.
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.mouseX = mouseX;
-        this.mouseY = mouseY;
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-    }
-
-    @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int left = this.leftPos;
         int top = this.topPos;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, left, top, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, left, top, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         GuardEntity guard = this.menu.getGuard();
         if (guard != null) {
-            InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, left + 26, top + 8, left + 76, top + 80,
-                    30, 0.0625F, this.mouseX, this.mouseY, guard);
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, left + 26, top + 8, left + 76, top + 80,
+                    30.0F, 0.0625F, guard);
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         GuardEntity guard = this.menu.getGuard();
         if (guard == null) return;
         // Ten hearts always mean full health, however much health guards are set to have.
@@ -64,10 +55,10 @@ public class GuardScreen extends AbstractContainerScreen<GuardMenu> {
     private static void drawBar(GuiGraphicsExtractor graphics, int y, int points, Identifier empty, Identifier full, Identifier half) {
         for (int i = 0; i < 10; i++) {
             int x = STATS_X + i * 8;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, empty, x, y, 9, 9);
+            graphics.blitSprite(GuiPipeline.TEXTURED, empty, x, y, 9, 9);
             int left = points - i * 2;
-            if (left >= 2) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, full, x, y, 9, 9);
-            else if (left == 1) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, half, x, y, 9, 9);
+            if (left >= 2) graphics.blitSprite(GuiPipeline.TEXTURED, full, x, y, 9, 9);
+            else if (left == 1) graphics.blitSprite(GuiPipeline.TEXTURED, half, x, y, 9, 9);
         }
     }
 }

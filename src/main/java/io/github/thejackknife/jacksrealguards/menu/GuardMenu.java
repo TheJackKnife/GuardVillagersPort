@@ -58,11 +58,11 @@ public class GuardMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                this.addSlot(new Slot(playerInventory, 9 + row * 9 + column, 8 + column * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInventory, 9 + row * 9 + column, 8 + column * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(playerInventory, column, 8 + column * 18, 142));
+            this.addSlot(new Slot(playerInventory, column, 8 + column * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -125,7 +125,7 @@ public class GuardMenu extends AbstractContainerMenu {
         private final EquipmentSlot equipmentSlot;
 
         GearSlot(Container gear, int index, int x, int y) {
-            super(gear, index, x, y);
+            super(gear, index, x, y, Slot.Section.EQUIPMENT);
             this.equipmentSlot = index < GEAR.length ? GEAR[index] : null;
         }
 

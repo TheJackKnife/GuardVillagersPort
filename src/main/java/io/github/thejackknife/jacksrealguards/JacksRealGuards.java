@@ -17,6 +17,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -59,7 +60,7 @@ public class JacksRealGuards implements ModInitializer {
             .build(GUARD_KEY);
 
     public static final ResourceKey<Item> GUARD_SPAWN_EGG_KEY = ResourceKey.create(Registries.ITEM, id("guard_spawn_egg"));
-    public static final Item GUARD_SPAWN_EGG = new SpawnEggItem(new Item.Properties().spawnEgg(GUARD).setId(GUARD_SPAWN_EGG_KEY));
+    public static final Item GUARD_SPAWN_EGG = new SpawnEggItem(new Item.Properties().spawns(GUARD).dispensed(DispenseBehaviorIds.SPAWN_EGG).setId(GUARD_SPAWN_EGG_KEY));
 
     public static final MenuType<GuardMenu> GUARD_MENU = new ExtendedMenuType<GuardMenu, GuardMenuData>(GuardMenu::new, GuardMenuData.STREAM_CODEC);
 
