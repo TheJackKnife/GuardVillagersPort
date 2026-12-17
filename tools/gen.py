@@ -1,5 +1,4 @@
-"""Original Guard Villagers textures, drawn procedurally from scratch.
-Only the model geometry (from the mod's MIT code) is used; no existing image is read."""
+"""JacksRealGuards textures, drawn procedurally from scratch. No existing image is read."""
 import random, sys, os
 from PIL import Image, ImageDraw
 
