@@ -901,7 +901,7 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        boolean configValues = player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.giveGuardStuffHotv || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.setGuardPatrolHotv || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.giveGuardStuffHotv && GuardVillagersConfig.setGuardPatrolHotv || this.getPlayerEntityReputation(player) >= GuardVillagersConfig.reputationRequirement || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && !GuardVillagersConfig.giveGuardStuffHotv && !GuardVillagersConfig.setGuardPatrolHotv || this.getOwnerId() != null && this.getOwnerId().equals(player.getUUID());
+        boolean configValues = !GuardVillagersConfig.guardInventoryNeedsHeroOrReputation || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.giveGuardStuffHotv || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.setGuardPatrolHotv || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && GuardVillagersConfig.giveGuardStuffHotv && GuardVillagersConfig.setGuardPatrolHotv || this.getPlayerEntityReputation(player) >= GuardVillagersConfig.reputationRequirement || player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && !GuardVillagersConfig.giveGuardStuffHotv && !GuardVillagersConfig.setGuardPatrolHotv || this.getOwnerId() != null && this.getOwnerId().equals(player.getUUID());
         boolean inventoryRequirements = !player.isSecondaryUseActive();
         if (inventoryRequirements) {
             if (this.getTarget() != player && this.canSimulateMovement() && configValues) {
@@ -986,6 +986,9 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
             player.closeContainer();
         }
         this.interacting = true;
+        // Stand still while the gear screen is open (isImmobile() also pauses the AI until it closes).
+        this.getNavigation().stop();
+        this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
         if (!this.level().isClientSide()) {
             player.openMenu(new GuardScreenHandlerFactory());
         }
