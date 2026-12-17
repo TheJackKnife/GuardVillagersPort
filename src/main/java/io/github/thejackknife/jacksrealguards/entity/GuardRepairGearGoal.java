@@ -17,8 +17,7 @@ import java.util.Optional;
 
 /**
  * When a guard has nothing to fight and any of its gear is below half durability, it walks to an
- * anvil (or, if there's none close by, a smith's workstation: blast furnace, grindstone or smithing
- * table), works on it for 3 seconds and comes away with its gear fully repaired. Guards carry iron,
+ * anvil (or, if there's none close by, a grindstone or smithing table), works on it for 3 seconds and comes away with its gear fully repaired. Guards carry iron,
  * so everything up to iron is free; diamond and netherite gear uses diamonds from the guard's
  * diamond slot, one per quarter of durability, as at a player's anvil. The
  * anvil isn't damaged. Gear is checked every 5 seconds; a guard looks for a station at most once a minute.
@@ -70,7 +69,7 @@ public class GuardRepairGearGoal extends Goal {
         if (!this.gearWorn()) return false;
         this.nextSearchTime = level.getGameTime() + SEARCH_COOLDOWN_TICKS;
         this.station = this.findAnvil(level).or(() -> level.getPoiManager().findClosest(
-                type -> type.is(PoiTypes.ARMORER) || type.is(PoiTypes.WEAPONSMITH) || type.is(PoiTypes.TOOLSMITH),
+                type -> type.is(PoiTypes.WEAPONSMITH) || type.is(PoiTypes.TOOLSMITH), // grindstone, smithing table
                 this.guard.blockPosition(), STATION_RANGE, PoiManager.Occupancy.ANY)).orElse(null);
         return this.station != null;
     }
