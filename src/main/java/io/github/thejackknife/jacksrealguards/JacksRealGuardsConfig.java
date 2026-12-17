@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.Properties;
 
 /**
- * Settings, kept in config/guardvillagers.properties (the file name follows the mod id so
- * existing files keep working). Unknown keys are dropped, missing or bad values fall back to
+ * Settings, kept in config/realguards.properties (the file name follows the mod id).
+ * Unknown keys are dropped, missing or bad values fall back to
  * the default, and the file is written back with every setting after loading.
  */
 public final class JacksRealGuardsConfig {
