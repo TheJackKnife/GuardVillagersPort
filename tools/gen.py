@@ -9,14 +9,12 @@ def shade(c, f): return clamp(tuple(v * f for v in c[:3])) + ((c[3],) if len(c) 
 def rgba(c): return c if len(c) == 4 else c + (255,)
 
 # ---------- palettes ----------
-SKIN_V = (178, 126, 100)      # villager-like skin
 SKIN_S = (199, 150, 120)      # human (steve-style) skin
 HAIR = (84, 58, 38)
 LEATHER = (110, 72, 42)
 BOOT = (78, 52, 32)
 GOLD = (222, 184, 70)
 IRON = (176, 180, 186)
-EYE_GREEN = (52, 128, 60)
 EYE_BLUE = (60, 92, 170)
 BROW = (62, 42, 30)
 
@@ -138,49 +136,7 @@ def leg_painter(t, robe_c, accent, under, hem_row):
         return t.noise(under if y < h - 1 else shade(under, 0.8), 0.04)
     return p
 
-def pad_painter(t, accent):
-    def p(face, x, y, w, h):
-        if face == "bottom": return t.noise(shade(LEATHER, 0.6))
-        edge = (face == "top" and (x in (0, w - 1) or y in (0, h - 1))) or (face != "top" and y == h - 1)
-        if edge: return t.noise(accent, 0.04)
-        if face == "top" and (x, y) in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)): return IRON
-        return t.noise(LEATHER, 0.04)
-    return p
-
-def quiver_painter(t):
-    def p(face, x, y, w, h):
-        if face == "top":
-            if (x + y) % 2 == 0: return (232, 232, 232)  # fletching
-            return (120, 90, 60)                         # shafts
-        if face == "bottom": return t.noise(shade(LEATHER, 0.7))
-        if y in (1, h - 2): return t.noise(shade(LEATHER, 0.7))  # straps
-        return t.noise(LEATHER)
-    return p
-
-def nose_painter(t, skin):
-    def p(face, x, y, w, h):
-        if face == "front" and y == h - 1: return shade(skin, 0.75)
-        if face == "front": return t.noise(shade(skin, 0.9), 0.02)
-        if face in ("left", "right"): return t.noise(shade(skin, 0.9), 0.02)
-        return t.noise(shade(skin, 0.97), 0.02)
-    return p
-
 # ---------- texture builders ----------
-def villager_guard(variant):
-    robe_c, accent, under = BIOMES[variant]
-    t = Tex(128, 128, 1000 + variant)
-    t.box(49, 99, 8, 10, 8, head_painter(t, SKIN_V, EYE_GREEN, 10, True))
-    t.box(0, 0, 9, 11, 9, coif_painter(t, list(range(3, 11)), list(range(1, 8))))
-    t.box(54, 0, 2, 4, 2, nose_painter(t, SKIN_V))
-    t.box(52, 50, 8, 12, 4, body_painter(t, robe_c, accent, 6))
-    t.box(32, 75, 4, 12, 4, arm_painter(t, SKIN_V, robe_c, accent, 8))
-    t.box(33, 48, 4, 12, 4, arm_painter(t, SKIN_V, robe_c, accent, 8))
-    t.box(16, 48, 4, 12, 4, leg_painter(t, robe_c, accent, under, 9))
-    t.box(16, 28, 4, 12, 4, leg_painter(t, robe_c, accent, under, 9))
-    t.box(72, 33, 5, 3, 6, pad_painter(t, accent))
-    t.box(100, 0, 5, 10, 5, quiver_painter(t))
-    return t.im
-
 def steve_guard(variant):
     robe_c, accent, under = BIOMES[variant]
     t = Tex(64, 64, 2000 + variant)
@@ -216,7 +172,7 @@ def inventory_gui():
     # guard preview window
     d.rectangle([25, 7, 76, 80], fill=BLACK)
     d.rectangle([26, 8, 75, 79], fill=(44, 44, 44))
-    for (x, y) in [(8, 9), (8, 26), (8, 44), (8, 62), (77, 62), (77, 44)]:
+    for (x, y) in [(8, 9), (8, 26), (8, 44), (8, 62), (77, 62), (77, 44), (95, 62), (113, 62)]:
         slot(d, x, y)
     for row in range(3):
         for col in range(9):
@@ -228,31 +184,15 @@ def inventory_gui():
     for i in range(10): d.point((79 + 2 + i, 44 + 13 - i), fill=sw)
     d.line([80, 55, 83, 58], fill=sw)
     d.rectangle([82, 64, 90, 72], outline=sw); d.line([82, 73, 86, 76], fill=sw); d.line([90, 73, 86, 76], fill=sw)
+    # faint apple in the food slot
+    d.ellipse([98, 66, 108, 75], outline=sw); d.line([103, 63, 103, 66], fill=sw)
+    # faint diamond in the diamond slot
+    d.polygon([(121, 64), (125, 68), (121, 75), (117, 68)], outline=sw)
     # faint armour silhouettes in the armour slots
     d.rectangle([12, 12, 19, 16], outline=sw)                       # helmet
     d.rectangle([11, 28, 20, 38], outline=sw)                       # chestplate
     d.rectangle([12, 47, 19, 50], outline=sw); d.line([12, 51, 12, 58], fill=sw); d.line([19, 51, 19, 58], fill=sw)
     d.rectangle([11, 69, 14, 74], outline=sw); d.rectangle([17, 69, 20, 74], outline=sw)  # boots
-    return im
-
-def button(active, hl, icon):
-    im = Image.new("RGBA", (20, 18), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    base = (150, 150, 150) if not hl else (176, 186, 214)
-    d.rectangle([0, 0, 19, 17], fill=BLACK)
-    d.rectangle([1, 1, 18, 16], fill=base)
-    d.line([1, 1, 17, 1], fill=LIGHT if not hl else (232, 238, 255)); d.line([1, 1, 1, 15], fill=LIGHT if not hl else (232, 238, 255))
-    d.line([2, 16, 18, 16], fill=DARK); d.line([18, 2, 18, 16], fill=DARK)
-    col = (60, 150, 60) if active else (150, 60, 50)
-    if icon == "follow":       # two footprints
-        for (fx, fy) in [(5, 9), (11, 4)]:
-            d.rectangle([fx, fy, fx + 2, fy + 4], fill=(60, 44, 30)); d.point([(fx, fy - 1), (fx + 2, fy - 1)], fill=(60, 44, 30))
-    else:                      # patrol: circular route with arrow
-        d.ellipse([4, 3, 14, 13], outline=(60, 44, 30))
-        d.polygon([(13, 2), (16, 6), (11, 6)], fill=(60, 44, 30))
-    if active:   # green check
-        d.line([12, 12, 13, 14], fill=col); d.line([13, 14, 17, 9], fill=col)
-    else:        # red cross
-        d.line([12, 10, 16, 14], fill=col); d.line([16, 10, 12, 14], fill=col)
     return im
 
 def spawn_egg():
@@ -278,18 +218,17 @@ def spawn_egg():
 
 # ---------- flat front view (for the mod icon and previews) ----------
 def crop(im, u, v, w, h): return im.crop((u, v, u + w, v + h))
-PARTS = [  # (u, v, w, h, d, X0, Y0, Z0) in model pixels; Y down, front of the model faces -Z
-    (49, 99, 8, 10, 8, -4, -9, -4),      # head
-    (0, 0, 9, 11, 9, -4.5, -10, -4.5),   # chainmail coif
-    (54, 0, 2, 4, 2, -1, -2, -6),        # nose
-    (52, 50, 8, 12, 4, -4, 0, -2),       # body
-    (32, 75, 4, 12, 4, -8, 0, -2),       # right arm
-    (33, 48, 4, 12, 4, 4, 0, -2),        # left arm
-    (16, 48, 4, 12, 4, -4, 12, -2),      # right leg
-    (16, 28, 4, 12, 4, 0, 12, -2),       # left leg
+PARTS = [  # (u, v, w, h, d, X0, Y0, Z0) in model pixels, vanilla player layout; Y down, front faces -Z
+    (0, 0, 8, 8, 8, -4, -8, -4),         # head
+    (32, 0, 8, 8, 8, -4, -8, -4),        # chainmail coif (hat layer)
+    (16, 16, 8, 12, 4, -4, 0, -2),       # body
+    (40, 16, 4, 12, 4, -8, 0, -2),       # right arm
+    (32, 48, 4, 12, 4, 4, 0, -2),        # left arm
+    (0, 16, 4, 12, 4, -4, 12, -2),       # right leg
+    (16, 48, 4, 12, 4, 0, 12, -2),       # left leg
 ]
 def view(tex, side="front"):
-    """Orthographic view of the guard model at 2 px per model pixel (handles the coif's half pixels)."""
+    """Orthographic view of the guard model at 2 px per model pixel."""
     W = Image.new("RGBA", (40, 70), (0, 0, 0, 0))
     order = {"front": lambda p: -p[7], "back": lambda p: p[7] + p[4], "side": lambda p: p[5] + p[2]}[side]
     for (u, v, w, h, d, X, Y, Z) in sorted(PARTS, key=order):
@@ -313,18 +252,9 @@ def icon(tex):
 if __name__ == "__main__":
     ent = os.path.join(OUT, "entity/guard"); os.makedirs(ent, exist_ok=True)
     for v in range(7):
-        villager_guard(v).save(os.path.join(ent, f"guard_{v}.png"))
         steve_guard(v).save(os.path.join(ent, f"guard_steve_{v}.png"))
-    g = os.path.join(OUT, "gui"); os.makedirs(os.path.join(g, "sprites/following"), exist_ok=True); os.makedirs(os.path.join(g, "sprites/patrolling"), exist_ok=True)
+    g = os.path.join(OUT, "gui"); os.makedirs(g, exist_ok=True)
     inventory_gui().save(os.path.join(g, "inventory.png"))
-    button(True, False, "follow").save(os.path.join(g, "sprites/following/following.png"))
-    button(True, True, "follow").save(os.path.join(g, "sprites/following/following_highlighted.png"))
-    button(False, False, "follow").save(os.path.join(g, "sprites/following/not_following.png"))
-    button(False, True, "follow").save(os.path.join(g, "sprites/following/not_following_highlighted.png"))
-    button(True, False, "patrol").save(os.path.join(g, "sprites/patrolling/patrolling1.png"))
-    button(True, True, "patrol").save(os.path.join(g, "sprites/patrolling/patrolling2.png"))
-    button(False, False, "patrol").save(os.path.join(g, "sprites/patrolling/notpatrolling1.png"))
-    button(False, True, "patrol").save(os.path.join(g, "sprites/patrolling/notpatrolling2.png"))
     os.makedirs(os.path.join(OUT, "item"), exist_ok=True)
     spawn_egg().save(os.path.join(OUT, "item/guard_spawn_egg.png"))
-    icon(villager_guard(0)).save(os.path.join(OUT, "icon.png"))
+    icon(steve_guard(0)).save(os.path.join(OUT, "icon.png"))
