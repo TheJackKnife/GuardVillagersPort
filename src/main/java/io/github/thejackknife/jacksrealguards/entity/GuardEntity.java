@@ -296,7 +296,8 @@ public class GuardEntity extends PathfinderMob implements CrossbowAttackMob, Ran
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData data) {
         this.setVariant(GuardVariants.forBiome(level, this.blockPosition()));
-        this.giveStartingGear(level.getRandom());
+        // A villager turned into a guard starts with only the weapon it was given: the player dresses it.
+        if (reason != EntitySpawnReason.CONVERSION) this.giveStartingGear(level.getRandom());
         return super.finalizeSpawn(level, difficulty, reason, data);
     }
 
