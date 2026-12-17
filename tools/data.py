@@ -8,19 +8,19 @@ def pick(weights):
     return {"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [
         ({"type": "minecraft:empty", "weight": wt} if n is None else {"type": "minecraft:item", "name": n, "weight": wt})
         for n, wt in weights]}]}
-lt = "data/guardvillagers/loot_table/entities/"
+lt = "data/realguards/loot_table/entities/"
 w(lt + "guard_entity.json", {"type": "minecraft:entity", "pools": []})
-w("assets/guardvillagers/sounds.json", {
+w("assets/realguards/sounds.json", {
     "entity.guard.ambient": {"subtitle": "subtitles.entity.guard.ambient", "sounds": [{"name": "mob/villager/idle1", "pitch": 0.9}, {"name": "mob/villager/idle2", "pitch": 0.9}, {"name": "mob/villager/idle3", "pitch": 0.9}]},
     "entity.guard.hurt": {"subtitle": "subtitles.entity.guard.hurt", "sounds": [{"name": "mob/villager/hit1", "pitch": 0.9}, {"name": "mob/villager/hit2", "pitch": 0.9}, {"name": "mob/villager/hit3", "pitch": 0.9}]},
     "entity.guard.death": {"subtitle": "subtitles.entity.guard.death", "sounds": [{"name": "mob/villager/death", "pitch": 0.9}]},
 })
-w("assets/guardvillagers/lang/en_us.json", {
-    "entity.guardvillagers.guard": "Guard",
-    "item.guardvillagers.guard_spawn_egg": "Guard Spawn Egg",
+w("assets/realguards/lang/en_us.json", {
+    "entity.realguards.guard": "Guard",
+    "item.realguards.guard_spawn_egg": "Guard Spawn Egg",
     "subtitles.entity.guard.ambient": "Guard grumbles",
     "subtitles.entity.guard.hurt": "Guard hurts",
     "subtitles.entity.guard.death": "Guard dies",
 })
-w("assets/guardvillagers/items/guard_spawn_egg.json", {"model": {"type": "minecraft:model", "model": "guardvillagers:item/guard_spawn_egg"}})
-w("assets/guardvillagers/models/item/guard_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "guardvillagers:item/guard_spawn_egg"}})
+w("assets/realguards/items/guard_spawn_egg.json", {"model": {"type": "minecraft:model", "model": "realguards:item/guard_spawn_egg"}})
+w("assets/realguards/models/item/guard_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "realguards:item/guard_spawn_egg"}})

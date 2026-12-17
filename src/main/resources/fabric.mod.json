@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "guardvillagers",
+  "id": "realguards",
   "version": "${version}",
   "name": "JacksRealGuards",
   "description": "Real guards for your villages! Armoured village guards with swords and crossbows for Minecraft 26.3.",
@@ -8,7 +8,7 @@
     "Jack"
   ],
   "license": "MIT",
-  "icon": "assets/guardvillagers/icon.png",
+  "icon": "assets/realguards/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

@@ -48,10 +48,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
 public class JacksRealGuards implements ModInitializer {
-    /** Kept as "guardvillagers" so worlds and configs from earlier versions still load. */
-    public static final String MODID = "guardvillagers";
+    public static final String MODID = "realguards";
     /** Put on villagers placed by village generation; each one gets a single roll for a guard. */
-    public static final String STRUCTURE_SPAWNED_TAG = "guardvillagers.structure_spawned";
+    public static final String STRUCTURE_SPAWNED_TAG = "realguards.structure_spawned";
 
     public static final ResourceKey<EntityType<?>> GUARD_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("guard"));
     public static final EntityType<GuardEntity> GUARD = EntityType.Builder.of(GuardEntity::new, MobCategory.CREATURE)
