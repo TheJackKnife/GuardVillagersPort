@@ -10,10 +10,6 @@ base {
 	archivesName = project.archives_base_name
 }
 
-loom {
-	accessWidenerPath = file("src/main/resources/jacksrealguards.accesswidener")
-}
-
 repositories {
 }
 
@@ -44,7 +40,7 @@ java {
 }
 
 jar {
-	from("LICENSE", "NOTICE") {
+	from("LICENSE") {
 		rename { "${it}_${project.base.archivesName.get()}"}
 	}
 }

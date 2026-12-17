@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class VillagerStructureSpawnMixin {
     @Inject(method = "finalizeSpawn(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/SpawnGroupData;)Lnet/minecraft/world/entity/SpawnGroupData;", at = @At("HEAD"))
     private void guardvillagers$markStructureSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData data, CallbackInfoReturnable<SpawnGroupData> cir) {
-        if (reason == EntitySpawnReason.STRUCTURE) {
+        if (reason == EntitySpawnReason.STRUCTURE && io.github.thejackknife.jacksrealguards.JacksRealGuardsConfig.spawnInVillages) {
             ((Villager) (Object) this).addTag(JacksRealGuards.STRUCTURE_SPAWNED_TAG);
         }
     }
