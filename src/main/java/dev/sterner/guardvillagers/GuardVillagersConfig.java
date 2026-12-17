@@ -44,6 +44,9 @@ public class GuardVillagersConfig {
     public static double healthModifier = 40D;
     public static double speedModifier = 0.5D;
     public static double followRangeModifier = 20D;
+    // Any player can open a guard's gear screen (right-click) and swap its armour and weapons.
+    // Set to true for the original rule: Hero of the Village, enough reputation, or the guard's owner.
+    public static boolean guardInventoryNeedsHeroOrReputation = false;
     public static boolean giveGuardStuffHotv = false;
     public static boolean setGuardPatrolHotv = false;
     public static float chanceToDropEquipment = 100F;
