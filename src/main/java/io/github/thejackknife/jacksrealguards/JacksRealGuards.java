@@ -8,6 +8,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
@@ -46,6 +48,8 @@ import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+
+import java.util.ArrayDeque;
 
 public class JacksRealGuards implements ModInitializer {
     public static final String MODID = "realguards";
@@ -86,24 +90,47 @@ public class JacksRealGuards implements ModInitializer {
                 .register(output -> output.accept(GUARD_SPAWN_EGG));
 
         // Only hook into the game for features that are switched on.
-        if (JacksRealGuardsConfig.spawnInVillages) ServerEntityEvents.ENTITY_LOAD.register(JacksRealGuards::maybeSpawnVillageGuard);
+        if (JacksRealGuardsConfig.spawnInVillages) {
+            ServerEntityEvents.ENTITY_LOAD.register(JacksRealGuards::maybeSpawnVillageGuard);
+            ServerTickEvents.END_SERVER_TICK.register(server -> spawnPendingVillageGuards());
+            ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING_VILLAGE_GUARDS.clear());
+        }
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(JacksRealGuards::onDamage);
         if (JacksRealGuardsConfig.convertVillagers) UseEntityCallback.EVENT.register(JacksRealGuards::onUseEntity);
         if (JacksRealGuardsConfig.answerPlayerBell) UseBlockCallback.EVENT.register(JacksRealGuards::onUseBlock);
     }
 
-    /** New villages: each villager placed with the village may bring a guard along. */
+    /** A guard waiting to be added next to a newly loaded village villager. */
+    private record PendingVillageGuard(ServerLevel level, BlockPos pos, float yRot) {}
+
+    private static final ArrayDeque<PendingVillageGuard> PENDING_VILLAGE_GUARDS = new ArrayDeque<>();
+
+    /**
+     * New villages: each villager placed with the village may bring a guard along.
+     * ENTITY_LOAD fires while the game is still switching on every mob in that chunk
+     * section, so adding a guard here would stop the rest of them from ever ticking
+     * (frozen, floating, unkillable mobs). The roll happens now; the guard is added
+     * at the end of the server tick.
+     */
     private static void maybeSpawnVillageGuard(Entity entity, ServerLevel level) {
         if (!(entity instanceof Villager villager) || !villager.entityTags().contains(STRUCTURE_SPAWNED_TAG)) return;
         villager.removeTag(STRUCTURE_SPAWNED_TAG);
         float chance = Math.max(0.0F, Math.min(1.0F, JacksRealGuardsConfig.spawnChancePerVillager));
         if (level.getRandom().nextFloat() >= chance) return;
+        PENDING_VILLAGE_GUARDS.add(new PendingVillageGuard(level, villager.blockPosition(), villager.getYRot()));
+    }
 
-        GuardEntity guard = GUARD.create(level, EntitySpawnReason.STRUCTURE);
-        if (guard == null) return;
-        guard.snapTo(villager.blockPosition(), villager.getYRot(), 0.0F);
-        guard.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.STRUCTURE, null);
-        level.addFreshEntityWithPassengers(guard);
+    private static void spawnPendingVillageGuards() {
+        PendingVillageGuard pending;
+        while ((pending = PENDING_VILLAGE_GUARDS.poll()) != null) {
+            ServerLevel level = pending.level();
+            if (!level.isLoaded(pending.pos())) continue;
+            GuardEntity guard = GUARD.create(level, EntitySpawnReason.STRUCTURE);
+            if (guard == null) continue;
+            guard.snapTo(pending.pos(), pending.yRot(), 0.0F);
+            guard.finalizeSpawn(level, level.getCurrentDifficultyAt(pending.pos()), EntitySpawnReason.STRUCTURE, null);
+            level.addFreshEntityWithPassengers(guard);
+        }
     }
 
     /**
